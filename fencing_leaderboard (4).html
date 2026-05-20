@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🤺 Brisbane Fencing Club — Club Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a25;--bg4:#22222f;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#f0f0f5;--text2:#9090a8;--text3:#5a5a72;
+  --accent:#e8c547;--accent2:#f0a030;
+  --foil:#4a9eff;--sabre:#ff5c5c;
+  --green:#4ade80;--red:#f87171;--purple:#c084fc;--cyan:#22d3ee;
+  --gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;
+  --radius:12px;--radius2:8px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);--shadow2:0 8px 48px rgba(0,0,0,0.6);
+}
+html.light{
+  --bg:#f0f2f8;--bg2:#ffffff;--bg3:#e8eaf2;--bg4:#d0d4e8;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --text:#12121e;--text2:#4a4a6a;--text3:#8a8aaa;
+  --shadow:0 4px 24px rgba(0,0,0,0.1);--shadow2:0 8px 48px rgba(0,0,0,0.15);
+}
+html.light body::before{background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(74,158,255,0.08),transparent),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(232,197,71,0.08),transparent);}
+/* news bar & settings section need a little extra contrast in light */
+html.light .news-bar{background:var(--bg3);border-color:var(--border)}
+html.light .settings-section{box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+html.light .form-input{background:var(--bg3);color:var(--text)}
+html.light select.form-input option{background:var(--bg3);color:var(--text)}
+html.light .dropdown-list{background:var(--bg3)}
+html.light .dropdown-item:hover{background:var(--bg4)}
+html.light .elo-preview{background:var(--bg3)}
+html.light .stat-card{background:var(--bg3)}
+html.light .match-item{background:var(--bg3)}
+html.light .lb-row{background:var(--bg2)}
+html.light .lb-row:hover{background:var(--bg3)}
+html.light .taunt-item{background:var(--bg3)}
+html.light .micro-pool{background:var(--bg3)}
+html.light .chart-wrap{background:var(--bg3)}
+html.light .achieve-card{background:var(--bg4)}
+html.light .rivalry-card{background:var(--bg2)}
+html.light .modal{background:var(--bg2)}
+
+/* ── Theme toggle button ── */
+.theme-toggle{
+  position:fixed;bottom:24px;left:236px;z-index:90;
+  width:38px;height:38px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:17px;transition:all .25s;
+  box-shadow:var(--shadow);
+}
+.theme-toggle:hover{background:var(--bg4);transform:scale(1.1) rotate(20deg)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(74,158,255,0.04),transparent),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(232,197,71,0.04),transparent);pointer-events:none;z-index:0}
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* ── Sidebar ── */
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{padding:28px 20px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--accent);line-height:1}
+.sidebar-logo span{font-size:11px;color:var(--text3);letter-spacing:3px;text-transform:uppercase}
+.sidebar-nav{padding:16px 12px;flex:1}
+.nav-section{margin-bottom:20px}
+.nav-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 8px;margin-bottom:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius2);cursor:pointer;font-size:14px;color:var(--text2);transition:all .2s;margin-bottom:2px;border:1px solid transparent}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(232,197,71,0.1);color:var(--accent);border-color:rgba(232,197,71,0.2)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.pool-switch{padding:16px 12px;border-top:1px solid var(--border)}
+.pool-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:var(--radius2);border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:6px;transition:all .2s}
+.pool-btn:hover{background:var(--bg3)}
+.pool-btn.active-foil{background:rgba(74,158,255,0.12);border-color:rgba(74,158,255,0.3);color:var(--foil)}
+.pool-btn.active-sabre{background:rgba(255,92,92,0.12);border-color:rgba(255,92,92,0.3);color:var(--sabre)}
+.pool-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pool-dot.foil{background:var(--foil)}
+.pool-dot.sabre{background:var(--sabre)}
+
+/* ── Main ── */
+.main{flex:1;overflow-x:hidden}
+.page{display:none;padding:32px;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Page Header ── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:2px;line-height:1}
+.page-subtitle{font-size:13px;color:var(--text3);margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--radius2);border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;font-weight:500}
+.btn:hover{background:var(--bg4)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#0a0a0f;font-weight:700}
+.btn-primary:hover{background:#f0d060;border-color:#f0d060}
+.btn-danger{background:rgba(248,113,113,0.15);border-color:rgba(248,113,113,0.3);color:var(--red)}
+.btn-danger:hover{background:rgba(248,113,113,0.25)}
+.btn-purple{background:rgba(192,132,252,0.15);border-color:rgba(192,132,252,0.3);color:var(--purple)}
+.btn-purple:hover{background:rgba(192,132,252,0.25)}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* ── News Ticker ── */
+.news-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:0 20px 0 32px;height:36px;display:flex;align-items:center;gap:16px;overflow:hidden}
+.news-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);white-space:nowrap;font-family:'JetBrains Mono',monospace}
+.news-ticker{overflow:hidden;flex:1}
+.news-track{display:flex;gap:48px;animation:ticker 60s linear infinite;white-space:nowrap}
+.news-track:hover{animation-play-state:paused}
+.news-item{font-size:12px;color:var(--text2);white-space:nowrap}
+.news-item strong{color:var(--text)}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── Top 3 Podium ── */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin-bottom:40px;padding:32px 0}
+.podium-card{display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
+.podium-card:nth-child(1){order:2}
+.podium-card:nth-child(2){order:1}
+.podium-card:nth-child(3){order:3}
+.podium-avatar{width:72px;height:72px;border-radius:50%;background:var(--bg3);border:3px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;cursor:pointer}
+.podium-card:nth-child(1) .podium-avatar{width:88px;height:88px;font-size:36px;border-color:var(--gold);box-shadow:0 0 24px rgba(255,215,0,0.3)}
+.podium-card:nth-child(2) .podium-avatar{border-color:var(--silver);box-shadow:0 0 16px rgba(192,192,192,0.2)}
+.podium-card:nth-child(3) .podium-avatar{border-color:var(--bronze);box-shadow:0 0 16px rgba(205,127,50,0.2)}
+.podium-avatar img{width:100%;height:100%;object-fit:cover}
+.podium-crown{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:20px}
+.podium-name{font-weight:700;font-size:14px;text-align:center}
+.podium-elo{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent)}
+.podium-base{border-radius:var(--radius2) var(--radius2) 0 0;display:flex;align-items:center;justify-content:center;width:100px}
+.podium-card:nth-child(1) .podium-base{height:80px;background:linear-gradient(180deg,rgba(255,215,0,0.15),rgba(255,215,0,0.05));border:1px solid rgba(255,215,0,0.2);width:120px;font-size:28px;font-family:'Bebas Neue',sans-serif;color:var(--gold)}
+.podium-card:nth-child(2) .podium-base{height:56px;background:linear-gradient(180deg,rgba(192,192,192,0.1),rgba(192,192,192,0.03));border:1px solid rgba(192,192,192,0.15);font-size:24px;font-family:'Bebas Neue',sans-serif;color:var(--silver)}
+.podium-card:nth-child(3) .podium-base{height:40px;background:linear-gradient(180deg,rgba(205,127,50,0.1),rgba(205,127,50,0.03));border:1px solid rgba(205,127,50,0.15);font-size:20px;font-family:'Bebas Neue',sans-serif;color:var(--bronze)}
+.flame{display:inline-block;animation:flicker 0.8s ease-in-out infinite alternate}
+@keyframes flicker{0%{transform:scale(1) rotate(-2deg)}100%{transform:scale(1.1) rotate(2deg)}}
+
+/* ── Bounty skull overlay on podium — floats ABOVE avatar ── */
+.podium-avatar-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-direction:column}
+.podium-bounty-skull{
+  position:relative;
+  margin-bottom:6px;
+  background:linear-gradient(135deg,rgba(30,10,55,0.95),rgba(18,6,36,0.95));
+  border:2px solid rgba(192,132,252,0.75);
+  border-radius:16px;
+  padding:5px 10px;
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:13px;font-weight:900;
+  color:#f0d0ff;
+  box-shadow:0 0 18px rgba(192,132,252,0.7),0 0 36px rgba(192,132,252,0.3),inset 0 0 10px rgba(192,132,252,0.1);
+  animation:skullPulse 1.6s ease-in-out infinite;
+  white-space:nowrap;
+  z-index:20;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:0.5px;
+  pointer-events:none;
+}
+.podium-bounty-skull .skull-icon{font-size:16px;animation:skullBob 0.9s ease-in-out infinite alternate}
+@keyframes skullPulse{
+  0%,100%{box-shadow:0 0 18px rgba(192,132,252,0.7),0 0 36px rgba(192,132,252,0.3)}
+  50%{box-shadow:0 0 28px rgba(220,160,255,1),0 0 54px rgba(192,132,252,0.5)}
+}
+@keyframes skullBob{0%{transform:translateY(0) rotate(-6deg) scale(1)}100%{transform:translateY(-3px) rotate(6deg) scale(1.12)}}
+
+/* row bounty skull (table) */
+.row-bounty-skull{
+  display:inline-flex;align-items:center;gap:3px;
+  background:linear-gradient(135deg,rgba(45,18,74,0.85),rgba(26,8,46,0.85));
+  border:1px solid rgba(192,132,252,0.55);
+  border-radius:10px;padding:2px 7px;
+  font-size:11px;font-weight:700;color:#e0b8ff;
+  font-family:'JetBrains Mono',monospace;
+  animation:skullPulse 1.6s ease-in-out infinite;
+  vertical-align:middle;
+}
+
+/* ── Flame canvas wrapper (name flames) ── */
+.name-flame-wrap{position:relative;display:inline-block}
+.name-flame-canvas{
+  position:absolute;
+  bottom:calc(100% - 8px);
+  left:0;right:0;
+  width:100%;
+  pointer-events:none;
+  z-index:5;
+}
+
+/* ── Burning name text glow ── */
+.name-on-fire{
+  position:relative;display:inline-block;
+  background:linear-gradient(180deg,#fff7e0 0%,#ffd060 30%,#ff8c20 65%,#ff3a00 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:fireText 0.45s ease-in-out infinite alternate;
+}
+@keyframes fireText{
+  0%{filter:drop-shadow(0 0 3px rgba(255,140,32,0.9)) drop-shadow(0 0 7px rgba(255,60,0,0.55))}
+  100%{filter:drop-shadow(0 0 7px rgba(255,210,60,1)) drop-shadow(0 0 14px rgba(255,90,0,0.75)) drop-shadow(0 0 22px rgba(255,30,0,0.4))}
+}
+
+/* ── Lucky/Nemesis tags ── */
+.tag-lucky{display:inline-flex;align-items:center;gap:3px;background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.3);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--green);font-weight:600}
+.tag-nemesis{display:inline-flex;align-items:center;gap:3px;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.3);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--red);font-weight:600}
+
+/* ── Rank movement arrows ── */
+.rank-arrow{font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:1px;margin-left:4px;font-family:'JetBrains Mono',monospace}
+.rank-arrow.up{color:var(--green)}
+.rank-arrow.down{color:var(--red)}
+.rank-arrow.same{color:var(--text3)}
+/* ── Player note in table ── */
+.lb-note{font-size:11px;color:var(--text3);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle;margin-left:6px;font-style:italic}
+
+/* ── Leaderboard Table ── */
+.lb-table{width:100%;border-collapse:separate;border-spacing:0 4px}
+.lb-table thead th{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:8px 16px;text-align:left;font-weight:500}
+.lb-row{background:var(--bg2);transition:all .2s;cursor:pointer}
+.lb-row:hover{background:var(--bg3);transform:translateX(2px)}
+.lb-row td{padding:12px 16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.lb-row td:first-child{border-left:1px solid var(--border);border-radius:var(--radius2) 0 0 var(--radius2)}
+.lb-row td:last-child{border-right:1px solid var(--border);border-radius:0 var(--radius2) var(--radius2) 0}
+.lb-rank{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--text3);width:48px}
+.lb-rank.r1{color:var(--gold)}
+.lb-rank.r2{color:var(--silver)}
+.lb-rank.r3{color:var(--bronze)}
+.lb-fencer{display:flex;align-items:center;gap:12px}
+.lb-avatar{width:40px;height:40px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;flex-shrink:0;cursor:pointer}
+.lb-avatar img{width:100%;height:100%;object-fit:cover}
+.lb-name{font-weight:600;font-size:15px}
+.lb-badges{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+.badge{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;letter-spacing:0.5px}
+.badge-streak{background:rgba(248,113,113,0.15);color:#ff8080;border:1px solid rgba(248,113,113,0.2)}
+.badge-bounty{background:rgba(192,168,255,0.15);color:var(--purple);border:1px solid rgba(192,168,255,0.2)}
+.badge-hot{background:rgba(255,160,48,0.15);color:var(--accent2);border:1px solid rgba(255,160,48,0.2)}
+.badge-achieve{background:rgba(34,211,238,0.12);color:var(--cyan);border:1px solid rgba(34,211,238,0.2)}
+.badge-rivalry{background:rgba(248,113,113,0.12);color:#ff9090;border:1px solid rgba(248,113,113,0.2)}
+.lb-elo{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600}
+.lb-delta{font-size:12px;font-family:'JetBrains Mono',monospace}
+.lb-delta.pos{color:var(--green)}
+.lb-delta.neg{color:var(--red)}
+.lb-wl{font-size:13px;color:var(--text2)}
+.lb-winpct{font-size:13px;font-family:'JetBrains Mono',monospace}
+.streak-fire{display:inline-flex;align-items:center;gap:3px;font-size:12px}
+.elo-bar-wrap{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;width:80px}
+.elo-bar{height:100%;background:linear-gradient(90deg,var(--foil),var(--accent));border-radius:2px;transition:width .6s ease}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:28px;width:100%;max-width:520px;position:relative;max-height:90vh;overflow-y:auto;animation:modalIn .2s ease}
+.modal-lg{max-width:760px}
+.modal-xl{max-width:900px}
+@keyframes modalIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1.5px;margin-bottom:20px;padding-right:40px}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--text2);transition:all .2s}
+.modal-close:hover{background:var(--bg4);color:var(--text)}
+
+/* ── Forms ── */
+.form-row{display:flex;gap:16px;margin-bottom:16px;align-items:flex-end;flex-wrap:wrap}
+.form-group{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px}
+.form-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);font-weight:600}
+.form-input{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);padding:10px 14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;width:100%}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,197,71,0.1)}
+.form-input::placeholder{color:var(--text3)}
+select.form-input option{background:var(--bg3)}
+.score-input{text-align:center;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600}
+.vs-divider{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--text3);padding-bottom:10px;flex-shrink:0;flex-grow:0;min-width:auto}
+
+/* ── Autocomplete ── */
+.autocomplete-wrap{position:relative}
+.dropdown-list{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);z-index:300;max-height:180px;overflow-y:auto;display:none}
+.dropdown-list.open{display:block}
+.dropdown-item{padding:10px 14px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:10px;transition:background .15s}
+.dropdown-item:hover{background:var(--bg4)}
+.di-avatar{width:28px;height:28px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:14px;overflow:hidden;flex-shrink:0}
+.di-avatar img{width:100%;height:100%;object-fit:cover}
+.di-elo{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-left:auto}
+
+/* ── Stats ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.stat-card .s-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.stat-card .s-val{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1}
+
+/* ── Player Profile ── */
+.player-hero{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:24px;display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.player-big-avatar{width:96px;height:96px;border-radius:50%;background:var(--bg3);border:3px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden;flex-shrink:0;cursor:pointer}
+.player-big-avatar img{width:100%;height:100%;object-fit:cover}
+.player-info{flex:1;min-width:200px}
+.player-name{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1.5px}
+.player-meta{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.player-meta span{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:4px}
+
+/* ── Chart ── */
+.chart-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:24px}
+.chart-title{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:16px;font-weight:600}
+.chart-svg{width:100%;overflow:visible}
+
+/* ── Match History ── */
+.match-list{display:flex;flex-direction:column;gap:8px}
+.match-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.match-result{font-family:'Bebas Neue',sans-serif;font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.match-result.W{color:var(--green)}
+.match-result.L{color:var(--red)}
+.match-info{flex:1;min-width:0}
+.match-vs{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-score{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text2)}
+.match-date{font-size:12px;color:var(--text3);flex-shrink:0}
+.match-elo-delta{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;min-width:46px;text-align:right;flex-shrink:0}
+
+/* ── Settings ── */
+.settings-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.settings-title{font-size:13px;font-weight:700;letter-spacing:0.5px;margin-bottom:16px;color:var(--accent)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:16px}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-label{font-size:14px}
+.toggle-desc{font-size:12px;color:var(--text3);margin-top:2px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--bg4);border-radius:12px;cursor:pointer;transition:.2s;border:1px solid var(--border2)}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;background:var(--text3);border-radius:50%;top:3px;left:3px;transition:.2s}
+.toggle input:checked+.toggle-slider{background:rgba(232,197,71,0.2);border-color:var(--accent)}
+.toggle input:checked+.toggle-slider::before{background:var(--accent);transform:translateX(20px)}
+
+/* ── Bounty ── */
+.bounty-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(192,168,255,0.15);border:1px solid rgba(192,168,255,0.25);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--purple);font-weight:600}
+
+/* ── Pool Generator ── */
+.pool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.micro-pool{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.micro-pool-title{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);margin-bottom:12px;letter-spacing:1px}
+.micro-pool-fencer{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.micro-pool-fencer:last-child{border-bottom:none}
+.seed-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);width:20px}
+
+/* ── Achievements ── */
+.achieve-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
+.achieve-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:12px;display:flex;gap:10px;align-items:flex-start;transition:all .2s}
+.achieve-card.earned{border-color:rgba(34,211,238,0.25);background:rgba(34,211,238,0.04)}
+.achieve-card.locked{opacity:0.4;filter:grayscale(1)}
+.achieve-icon{font-size:22px;flex-shrink:0}
+.achieve-name{font-size:12px;font-weight:700;margin-bottom:2px}
+.achieve-desc{font-size:11px;color:var(--text3);line-height:1.4}
+
+/* ── Rivalry ── */
+.rivalry-card{background:var(--bg2);border:1px solid rgba(248,113,113,0.2);border-radius:var(--radius);padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:16px}
+.rivalry-names{flex:1;font-weight:700;font-size:14px}
+.rivalry-record{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2)}
+
+/* ── Heatmap ── */
+.heatmap-table{border-collapse:collapse;font-size:12px}
+.heatmap-table th{padding:6px 10px;color:var(--text3);font-weight:500;font-size:11px;text-align:center}
+.heatmap-cell{width:36px;height:36px;text-align:center;vertical-align:middle;border-radius:4px;cursor:default;font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* ── Trash Talk ── */
+.taunt-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:12px 16px;margin-bottom:8px}
+.taunt-author{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.taunt-text{font-size:14px;line-height:1.5}
+.taunt-time{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* ── Season ── */
+.season-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.25);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--gold);font-weight:700}
+
+/* ── Misc ── */
+.search-wrap{position:relative;max-width:360px}
+.search-input{padding-left:38px;background:var(--bg2)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:4px;width:fit-content;flex-wrap:wrap}
+.tab-btn{padding:8px 16px;border-radius:6px;border:none;background:transparent;color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;font-weight:500}
+.tab-btn.active{background:var(--bg4);color:var(--text);font-weight:600}
+.elo-preview{background:var(--bg3);border-radius:var(--radius2);padding:12px 16px;margin-top:8px;font-size:12px;color:var(--text2);line-height:1.6;font-family:'JetBrains Mono',monospace}
+.confirm-row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:20px;border-top:1px solid var(--border);flex-wrap:wrap}
+.empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty .e-icon{font-size:48px;margin-bottom:16px}
+.empty .e-text{font-size:15px;margin-bottom:20px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+.toast-wrap{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:999}
+.toast{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);padding:12px 16px;font-size:13px;animation:toastIn .3s ease;display:flex;align-items:center;gap:10px;min-width:260px;box-shadow:var(--shadow2)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.toast-success{border-color:rgba(74,222,128,0.3)}
+.toast.toast-error{border-color:rgba(248,113,113,0.3)}
+.ripple{position:relative;overflow:hidden}
+.ripple::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.05);opacity:0;transition:opacity .3s}
+.ripple:active::after{opacity:1}
+.volatility-high{color:var(--red)}
+.volatility-med{color:var(--accent2)}
+.volatility-low{color:var(--green)}
+@media(max-width:900px){.sidebar{width:180px}}
+@media(max-width:700px){.sidebar{display:none}.main{width:100%}.page{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ─── Sidebar ─── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Brisbane Fencing<br>Club</h1>
+    <span>Club Leaderboard</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active ripple" data-page="leaderboard"><span class="icon">🏆</span> Leaderboard</div>
+      <div class="nav-item ripple" data-page="players"><span class="icon">👤</span> Players</div>
+      <div class="nav-item ripple" data-page="matches"><span class="icon">⚔️</span> All Matches</div>
+      <div class="nav-item ripple" data-page="rivalries"><span class="icon">🔥</span> Rivalries</div>
+      <div class="nav-item ripple" data-page="heatmap"><span class="icon">🗺️</span> Heatmap</div>
+      <div class="nav-item ripple" data-page="seasons"><span class="icon">🗓️</span> Seasons</div>
+      <div class="nav-item ripple" data-page="trash"><span class="icon">💬</span> Trash Talk</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Tools</div>
+      <div class="nav-item ripple" data-page="pools"><span class="icon">🎯</span> Pool Generator</div>
+      <div class="nav-item ripple" data-page="settings"><span class="icon">⚙️</span> Settings</div>
+    </div>
+  </nav>
+  <div class="pool-switch">
+    <div class="nav-label" style="padding:0 8px;margin-bottom:8px">Discipline</div>
+    <button class="pool-btn active-foil" id="btn-foil" onclick="switchPool('foil')"><span class="pool-dot foil"></span> Foil</button>
+    <button class="pool-btn" id="btn-sabre" onclick="switchPool('sabre')"><span class="pool-dot sabre"></span> Sabre</button>
+  </div>
+</aside>
+
+<!-- ─── Main ─── -->
+<div class="main">
+
+  <!-- News Bar -->
+  <div class="news-bar" id="news-bar">
+    <span class="news-label">⚡ News</span>
+    <div class="news-ticker">
+      <div class="news-track" id="news-track"><span class="news-item">Welcome to FencingHub! ⚔️</span></div>
+    </div>
+  </div>
+
+  <!-- ── LEADERBOARD ── -->
+  <div class="page active" id="page-leaderboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title" id="lb-title">Foil Leaderboard</div>
+        <div class="page-subtitle" id="lb-subtitle">Rankings updated in real-time · Auto-saves every match</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ripple" onclick="openBountyModal()">🎯 Set Bounty</button>
+        <button class="btn btn-primary ripple" onclick="openMatchModal()">⚔️ Enter Match</button>
+      </div>
+    </div>
+    <div class="podium" id="podium-section"></div>
+    <table class="lb-table">
+      <thead><tr><th>#</th><th>Fencer</th><th>ELO</th><th>Change</th><th>W / L</th><th>Win %</th><th>Streak</th><th>Bounty</th></tr></thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+    <div id="lb-empty" class="empty" style="display:none">
+      <div class="e-icon">⚔️</div>
+      <div class="e-text">No fencers in this pool yet.<br>Add some in Settings!</div>
+      <button class="btn btn-primary" onclick="showPage('settings')">Add Fencers</button>
+    </div>
+  </div>
+
+  <!-- ── PLAYERS ── -->
+  <div class="page" id="page-players">
+    <div class="page-header"><div><div class="page-title">Players</div><div class="page-subtitle">Search & view individual profiles</div></div></div>
+    <div class="search-wrap" style="margin-bottom:20px"><span class="search-icon">🔍</span><input class="form-input search-input" id="player-search" placeholder="Search fencer name..." oninput="renderPlayers()"></div>
+    <div id="players-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px"></div>
+  </div>
+
+  <!-- ── ALL MATCHES ── -->
+  <div class="page" id="page-matches">
+    <div class="page-header"><div><div class="page-title">All Matches</div><div class="page-subtitle">Complete match history</div></div></div>
+    <div id="all-matches-list" class="match-list"></div>
+    <div id="matches-empty" class="empty" style="display:none"><div class="e-icon">📋</div><div class="e-text">No matches recorded yet.</div></div>
+  </div>
+
+  <!-- ── RIVALRIES ── -->
+  <div class="page" id="page-rivalries">
+    <div class="page-header"><div><div class="page-title">Rivalries</div><div class="page-subtitle">Pairs who keep meeting on the strip</div></div></div>
+    <div id="rivalries-list"></div>
+  </div>
+
+  <!-- ── HEATMAP ── -->
+  <div class="page" id="page-heatmap">
+    <div class="page-header"><div><div class="page-title">Match Heatmap</div><div class="page-subtitle">Who has faced who — spot untested matchups</div></div></div>
+    <div style="overflow-x:auto"><div id="heatmap-wrap"></div></div>
+  </div>
+
+  <!-- ── SEASONS ── -->
+  <div class="page" id="page-seasons">
+    <div class="page-header">
+      <div><div class="page-title">Seasons</div><div class="page-subtitle">Archive rankings & start fresh</div></div>
+      <button class="btn btn-primary" onclick="endSeason()">🏁 End Current Season</button>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">📅 Current Season</div>
+      <div id="current-season-info"></div>
+    </div>
+    <div id="past-seasons-list"></div>
+  </div>
+
+  <!-- ── TRASH TALK ── -->
+  <div class="page" id="page-trash">
+    <div class="page-header"><div><div class="page-title">Trash Talk Board</div><div class="page-subtitle">Drop your taunts &amp; challenges here</div></div></div>
+    <div class="settings-section">
+      <div class="settings-title">💬 Post a Taunt</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">From</label>
+          <div class="autocomplete-wrap">
+            <input class="form-input" id="taunt-from" placeholder="Your name..." autocomplete="off"
+              oninput="filterACGeneric('taunt-from','taunt-from-dd',state.fencers)"
+              onfocus="filterACGeneric('taunt-from','taunt-from-dd',state.fencers)"
+              onblur="delayClose('taunt-from-dd')">
+            <div class="dropdown-list" id="taunt-from-dd"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target (optional)</label>
+          <div class="autocomplete-wrap">
+            <input class="form-input" id="taunt-target" placeholder="@someone..." autocomplete="off"
+              oninput="filterACGeneric('taunt-target','taunt-target-dd',state.fencers)"
+              onfocus="filterACGeneric('taunt-target','taunt-target-dd',state.fencers)"
+              onblur="delayClose('taunt-target-dd')">
+            <div class="dropdown-list" id="taunt-target-dd"></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label class="form-label">Message</label>
+        <input class="form-input" id="taunt-text" placeholder="You call that fencing? I've seen better form on a scarecrow..." maxlength="200">
+      </div>
+      <button class="btn btn-primary" onclick="postTaunt()">📢 Post Taunt</button>
+    </div>
+    <div id="taunt-list"></div>
+  </div>
+
+  <!-- ── POOL GENERATOR ── -->
+  <div class="page" id="page-pools">
+    <div class="page-header"><div><div class="page-title">Pool Generator</div><div class="page-subtitle">Create custom competition pools</div></div></div>
+    <div class="settings-section">
+      <div class="settings-title">⚙️ Pool Configuration</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Discipline</label><select class="form-input" id="pool-gen-discipline"><option value="foil">Foil</option><option value="sabre">Sabre</option></select></div>
+        <div class="form-group"><label class="form-label">Fencers per Pool</label><select class="form-input" id="pool-gen-size"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select></div>
+        <div class="form-group"><label class="form-label">Format</label><select class="form-input" id="pool-gen-format"><option value="5">First to 5</option><option value="10">First to 10</option><option value="15">First to 15</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="generatePools()">🎯 Generate</button></div>
+      </div>
+    </div>
+    <div id="pool-output" style="display:none">
+      <div class="page-header" style="margin-bottom:12px">
+        <div class="page-title" style="font-size:28px">Generated Pools</div>
+        <div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="exportPools()">📋 Copy</button><button class="btn btn-primary btn-sm" onclick="generatePools()">🔄 Regenerate</button></div>
+      </div>
+      <div class="pool-grid" id="pool-grid"></div>
+      <div style="margin-top:28px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:12px">Direct Elimination Bracket</div>
+        <div id="de-bracket" style="font-size:13px;color:var(--text2);background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div class="page" id="page-settings">
+    <div class="page-header"><div class="page-title">Settings</div></div>
+    <div class="settings-section">
+      <div class="settings-title">➕ Add Fencer</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="new-name" placeholder="Fencer name" onkeydown="if(event.key==='Enter')addFencer()"></div>
+        <div class="form-group"><label class="form-label">Discipline</label><select class="form-input" id="new-discipline"><option value="foil">Foil</option><option value="sabre">Sabre</option><option value="both">Both</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn btn-primary" onclick="addFencer()">Add</button></div>
+      </div>
+    </div>
+    <div class="settings-section"><div class="settings-title">📋 Manage Fencers</div><div id="fencer-manage-list"></div></div>
+    <div class="settings-section">
+      <div class="settings-title">🎛️ Features</div>
+      <div class="toggle-row"><div><div class="toggle-label">News Ticker</div><div class="toggle-desc">Show streak & achievement updates</div></div><label class="toggle"><input type="checkbox" id="tog-news" checked onchange="applySettings()"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">Flame Effect on Streaks</div><div class="toggle-desc">🔥 animated flame for win streaks ≥ 3</div></div><label class="toggle"><input type="checkbox" id="tog-flame" checked onchange="applySettings()"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">ELO Change Indicator</div><div class="toggle-desc">Show +/- ELO after each match</div></div><label class="toggle"><input type="checkbox" id="tog-elo-delta" checked onchange="applySettings()"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">Podium Top 3</div><div class="toggle-desc">Show special podium for top fencers</div></div><label class="toggle"><input type="checkbox" id="tog-podium" checked onchange="applySettings()"><span class="toggle-slider"></span></label></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-title">📊 ELO Configuration</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">K-Factor</label><input class="form-input" type="number" id="cfg-k" value="32" min="8" max="64"></div>
+        <div class="form-group"><label class="form-label">Starting ELO</label><input class="form-input" type="number" id="cfg-start-elo" value="500"></div>
+      </div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Score Weighting</label><select class="form-input" id="cfg-score-weight"><option value="0">None — pure win/loss</option><option value="0.5" selected>Moderate</option><option value="1">High</option></select></div></div>
+      <button class="btn btn-primary" onclick="saveConfig()">Save Config</button>
+    </div>
+    <div class="settings-section" style="border-color:rgba(248,113,113,0.2)">
+      <div class="settings-title" style="color:var(--red)">⚠️ Danger Zone</div>
+      <div class="form-row" style="flex-wrap:wrap">
+        <button class="btn btn-danger" onclick="confirmReset()">Reset All Data</button>
+        <button class="btn btn-sm" onclick="exportData()">📦 Export JSON</button>
+        <div style="position:relative"><button class="btn btn-sm" onclick="document.getElementById('import-file').click()">📥 Import JSON</button><input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+</div><!-- end app -->
+
+<!-- Theme toggle -->
+<button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle light/dark mode">☀️</button>
+
+<!-- ─── MATCH MODAL ─── -->
+<div class="overlay" id="match-overlay">
+  <div class="modal">
+    <div class="modal-title">⚔️ Record Match</div>
+    <button class="modal-close" onclick="closeModal('match-overlay')">✕</button>
+    <div class="form-row" style="align-items:flex-start">
+      <div class="form-group">
+        <label class="form-label">Fencer 1</label>
+        <div class="autocomplete-wrap">
+          <input class="form-input" id="f1-input" placeholder="Type name..." autocomplete="off" oninput="filterMatchAC('f1')" onfocus="openMatchAC('f1')" onblur="delayClose('f1-dropdown')">
+          <div class="dropdown-list" id="f1-dropdown"></div>
+        </div>
+      </div>
+      <div class="vs-divider" style="padding-top:28px;padding-bottom:0">VS</div>
+      <div class="form-group">
+        <label class="form-label">Fencer 2</label>
+        <div class="autocomplete-wrap">
+          <input class="form-input" id="f2-input" placeholder="Type name..." autocomplete="off" oninput="filterMatchAC('f2')" onfocus="openMatchAC('f2')" onblur="delayClose('f2-dropdown')">
+          <div class="dropdown-list" id="f2-dropdown"></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Score — Fencer 1</label><input class="form-input score-input" id="score1" type="number" min="0" max="50" placeholder="0" oninput="updateEloPreview()"></div>
+      <div class="vs-divider" style="padding-bottom:10px;margin-top:22px">—</div>
+      <div class="form-group"><label class="form-label">Score — Fencer 2</label><input class="form-input score-input" id="score2" type="number" min="0" max="50" placeholder="0" oninput="updateEloPreview()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Discipline</label><select class="form-input" id="match-discipline" onchange="clearMatchFencers()"><option value="foil">Foil</option><option value="sabre">Sabre</option></select></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="match-date"></div>
+    </div>
+    <div class="elo-preview" id="elo-preview">Select fencers and scores to preview ELO change</div>
+    <div class="confirm-row">
+      <button class="btn" onclick="closeModal('match-overlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="recordMatch()">🏆 Record Match</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── BOUNTY MODAL ─── -->
+<div class="overlay" id="bounty-overlay">
+  <div class="modal">
+    <div class="modal-title">🎯 Set Bounty</div>
+    <button class="modal-close" onclick="closeModal('bounty-overlay')">✕</button>
+    <div class="form-group" style="margin-bottom:16px">
+      <label class="form-label">Target Fencer</label>
+      <div class="autocomplete-wrap">
+        <input class="form-input" id="bounty-target-input" placeholder="Type name..." autocomplete="off"
+          oninput="filterACGeneric('bounty-target-input','bounty-target-dd',state.fencers,selectBountyFencer)"
+          onfocus="filterACGeneric('bounty-target-input','bounty-target-dd',state.fencers,selectBountyFencer)"
+          onblur="delayClose('bounty-target-dd')">
+        <div class="dropdown-list" id="bounty-target-dd"></div>
+      </div>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">ELO Bonus Multiplier (for winner)</label><input class="form-input" id="bounty-mult" type="number" min="1.1" max="5" step="0.1" value="1.5"></div></div>
+    <div class="toggle-row" style="margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:16px">
+      <div><div class="toggle-label">⚡ Risk Mode</div><div class="toggle-desc">Challenger also loses extra ELO if THEY lose to the bounty holder</div></div>
+      <label class="toggle"><input type="checkbox" id="bounty-risk" onchange="toggleBountyRisk()"><span class="toggle-slider"></span></label>
+    </div>
+    <div id="bounty-risk-group" style="display:none;margin-bottom:16px">
+      <div class="form-group"><label class="form-label">Extra ELO loss for challenger on failure</label><input class="form-input" id="bounty-penalty" type="number" min="1" max="200" value="20"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px"><label class="form-label">Note (optional)</label><input class="form-input" id="bounty-note" placeholder="e.g. Undefeated for 2 months..."></div>
+    <div class="confirm-row">
+      <button class="btn" onclick="closeModal('bounty-overlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBounty()">🎯 Place Bounty</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PROFILE MODAL ─── -->
+<div class="overlay" id="profile-overlay">
+  <div class="modal modal-xl">
+    <button class="modal-close" onclick="closeModal('profile-overlay')">✕</button>
+    <div id="profile-content"></div>
+  </div>
+</div>
+
+<!-- ─── AVATAR MODAL ─── -->
+<div class="overlay" id="avatar-overlay">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-title">📸 Profile Picture</div>
+    <button class="modal-close" onclick="closeModal('avatar-overlay')">✕</button>
+    <div style="text-align:center;padding:20px">
+      <div id="avatar-preview" style="width:96px;height:96px;border-radius:50%;background:var(--bg3);border:3px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:48px;margin:0 auto 20px;overflow:hidden"></div>
+      <button class="btn btn-primary" onclick="document.getElementById('avatar-file').click()">Choose Image</button>
+      <input type="file" id="avatar-file" accept="image/*" style="display:none" onchange="previewAvatar(event)">
+      <input type="hidden" id="avatar-fencer-id">
+    </div>
+    <div class="confirm-row">
+      <button class="btn" onclick="closeModal('avatar-overlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAvatar()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SEASON END MODAL ─── -->
+<div class="overlay" id="season-overlay">
+  <div class="modal">
+    <div class="modal-title">🏁 End Season</div>
+    <button class="modal-close" onclick="closeModal('season-overlay')">✕</button>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:16px">This will archive the current standings and reset all ELO to <strong style="color:var(--text)">starting values</strong>. Wins/losses are preserved in history.</p>
+    <div class="form-group" style="margin-bottom:16px">
+      <label class="form-label">Season Name</label>
+      <input class="form-input" id="season-name" placeholder="e.g. Spring 2025">
+    </div>
+    <div class="confirm-row">
+      <button class="btn" onclick="closeModal('season-overlay')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmEndSeason()">🏁 Archive &amp; Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const SK = 'fencinghub_v3';
+
+const mkFencer = (id,name,disc,foilElo,sabreElo,fw,fl,sw,sl,fs,ss,fd,sd,fh,sh) => ({
+  id,name,discipline:disc,
+  elo:{foil:foilElo,sabre:sabreElo},
+  wins:{foil:fw,sabre:sw},losses:{foil:fl,sabre:sl},
+  streak:{foil:fs,sabre:ss},lastDelta:{foil:fd,sabre:sd},
+  eloHistory:{foil:fh,sabre:sh},
+  peakElo:{foil:foilElo,sabre:sabreElo},
+  achievements:[],coachNote:'',bounty:null,avatar:null
+});
+
+const DEF = {
+  fencers:[
+    mkFencer('f1','Alex Chen','foil',620,500,8,3,0,0,3,0,18,0,[500,520,540,510,555,580,600,620],[]),
+    mkFencer('f2','Jordan Blake','foil',588,500,6,4,0,0,1,0,12,0,[500,480,510,530,560,545,570,588],[]),
+    mkFencer('f3','Sam Rivera','both',540,610,4,5,7,2,0,4,-8,22,[500,520,490,510,530,520,540,540],[500,520,540,560,580,590,600,610]),
+    mkFencer('f4','Morgan Lee','sabre',500,572,0,0,5,4,0,-1,0,-14,[],[500,520,510,540,560,550,572,572]),
+    mkFencer('f5','Casey Park','foil',498,500,3,5,0,0,-2,0,-10,0,[500,510,490,480,510,498,500,498],[]),
+    mkFencer('f6','Riley Kim','sabre',500,548,0,0,4,5,0,2,0,16,[],[500,480,490,510,525,540,548,548]),
+  ],
+  matches:[
+    {id:'m1',f1:'f1',f2:'f2',score1:15,score2:11,winner:'f1',discipline:'foil',date:'2025-01-15',eloChange:{f1:14,f2:-14}},
+    {id:'m2',f1:'f3',f2:'f4',score1:15,score2:8,winner:'f3',discipline:'sabre',date:'2025-01-16',eloChange:{f3:20,f4:-20}},
+    {id:'m3',f1:'f1',f2:'f5',score1:15,score2:3,winner:'f1',discipline:'foil',date:'2025-01-18',eloChange:{f1:8,f5:-8}},
+    {id:'m4',f1:'f3',f2:'f6',score1:15,score2:12,winner:'f3',discipline:'sabre',date:'2025-01-20',eloChange:{f3:14,f6:-14}},
+    {id:'m5',f1:'f2',f2:'f5',score1:15,score2:9,winner:'f2',discipline:'foil',date:'2025-01-22',eloChange:{f2:12,f5:-12}},
+  ],
+  settings:{news:true,flame:true,eloDelta:true,podium:true},
+  config:{k:32,startElo:500,scoreWeight:0.5},
+  pool:'foil',
+  seasons:[],
+  currentSeason:{name:'Season 1',startDate:new Date().toISOString().split('T')[0]},
+  taunts:[
+    {id:'t1',from:'Alex Chen',target:'Jordan Blake',text:'One day you\'ll score 15 first. Today is not that day.',ts:Date.now()-86400000*2},
+    {id:'t2',from:'Sam Rivera',target:null,text:'I fence in both disciplines and still have time to beat everyone. Just saying.',ts:Date.now()-3600000},
+  ],
+  generatedPools:null
+};
+
+function loadData(){
+  try{ const r=localStorage.getItem(SK); if(r) return JSON.parse(r); }catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+function saveData(){ localStorage.setItem(SK,JSON.stringify(state)); }
+
+let state = loadData();
+// Migrate old data to add missing fields
+state.fencers.forEach(f=>{
+  if(!f.peakElo) f.peakElo={foil:f.elo.foil,sabre:f.elo.sabre};
+  if(!f.achievements) f.achievements=[];
+  if(!f.coachNote) f.coachNote='';
+  if(f.playerNote===undefined) f.playerNote='';
+});
+if(!state.seasons) state.seasons=[];
+if(!state.taunts) state.taunts=[];
+if(!state.currentSeason) state.currentSeason={name:'Season 1',startDate:new Date().toISOString().split('T')[0]};
+saveData();
+
+let currentAvatarData = null;
+let acSelected = {f1:null,f2:null,bounty:null};
+
+// ══════════════════════════════════════════════
+//  ELO ENGINE
+// ══════════════════════════════════════════════
+function expectedScore(rA,rB){ return 1/(1+Math.pow(10,(rB-rA)/400)); }
+
+function calcElo(winnerElo,loserElo,ws,ls,bounty){
+  const k=state.config.k||32;
+  const sw=parseFloat(state.config.scoreWeight)||0;
+  const ea=expectedScore(winnerElo,loserElo);
+  const total=ws+ls; const margin=total>0?Math.abs(ws-ls)/total:0;
+  const scoreBonus=sw*margin*0.3;
+  let wGain=Math.round(k*((1+scoreBonus)-ea));
+  let lLoss=Math.round(k*((1+scoreBonus)-ea));
+  if(bounty?.mult) wGain=Math.round(wGain*parseFloat(bounty.mult));
+  return {wGain:Math.max(1,wGain),lLoss:Math.max(1,lLoss)};
+}
+
+// ══════════════════════════════════════════════
+//  ACHIEVEMENTS
+// ══════════════════════════════════════════════
+const ACHIEVEMENTS = [
+  {id:'giant_killer',name:'Giant Killer',icon:'🗡️',desc:'Beat someone 200+ ELO higher',check:(f,disc,winner,loser,m)=>winner.id===f.id&&(loser.elo[disc]-(state.config.startElo||500))-(winner.elo[disc]-(state.config.startElo||500))>=200},
+  {id:'unbreakable',name:'Unbreakable',icon:'🛡️',desc:'Win 10 in a row',check:(f,disc)=>(f.streak[disc]||0)>=10},
+  {id:'comeback_kid',name:'Comeback Kid',icon:'🔄',desc:'Won after a 3+ loss streak',check:(f,disc,winner,loser,m,prevStreak)=>winner.id===f.id&&prevStreak<=-3},
+  {id:'centurion',name:'Centurion',icon:'💯',desc:'Reach 100 total wins',check:(f)=>(f.wins.foil+f.wins.sabre)>=100},
+  {id:'hot_streak',name:'On Fire',icon:'🔥',desc:'Win 5 in a row',check:(f,disc)=>(f.streak[disc]||0)>=5},
+  {id:'upset_king',name:'Upset King',icon:'👑',desc:'Beat a top-3 ranked fencer',check:(f,disc,winner,loser,m,ps,pool)=>{
+    const sorted=[...pool].sort((a,b)=>b.elo[disc]-a.elo[disc]);
+    const loserRank=sorted.findIndex(x=>x.id===loser.id);
+    return winner.id===f.id&&loserRank>=0&&loserRank<3&&winner.id!==loser.id;
+  }},
+  {id:'dominance',name:'Dominant',icon:'⚡',desc:'75%+ win rate with 10+ matches',check:(f,disc)=>{const t=(f.wins[disc]||0)+(f.losses[disc]||0);return t>=10&&(f.wins[disc]/t)>=0.75;}},
+  {id:'bounty_hunter',name:'Bounty Hunter',icon:'🎯',desc:'Claim a bounty',check:(f,disc,winner,loser)=>winner.id===f.id&&!!loser.bounty},
+];
+
+function checkAchievements(f,disc,winner,loser,m,prevStreak){
+  const pool=state.fencers.filter(x=>x.discipline===disc||x.discipline==='both');
+  ACHIEVEMENTS.forEach(a=>{
+    if((f.achievements||[]).includes(a.id)) return;
+    try{
+      if(a.check(f,disc,winner,loser,m,prevStreak,pool)){
+        if(!f.achievements) f.achievements=[];
+        f.achievements.push(a.id);
+        showToast('success',`🏆 ${f.name} unlocked: ${a.icon} ${a.name}!`);
+      }
+    }catch(e){}
+  });
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    showPage(item.dataset.page);
+  });
+});
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===p));
+  if(p==='leaderboard') renderLeaderboard();
+  if(p==='players') renderPlayers();
+  if(p==='matches') renderAllMatches();
+  if(p==='rivalries') renderRivalries();
+  if(p==='heatmap') renderHeatmap();
+  if(p==='seasons') renderSeasons();
+  if(p==='trash') renderTaunts();
+  if(p==='settings') renderSettings();
+}
+
+function switchPool(pool){
+  state.pool=pool;
+  saveData();
+  document.getElementById('btn-foil').className='pool-btn'+(pool==='foil'?' active-foil':'');
+  document.getElementById('btn-sabre').className='pool-btn'+(pool==='sabre'?' active-sabre':'');
+  document.getElementById('lb-title').textContent=pool==='foil'?'Foil Leaderboard':'Sabre Leaderboard';
+  renderLeaderboard();
+}
+
+// ══════════════════════════════════════════════
+//  LEADERBOARD
+// ══════════════════════════════════════════════
+function renderLeaderboard(){
+  stopAllFlames();
+  const pool=state.pool;
+  const fencers=state.fencers.filter(f=>f.discipline===pool||f.discipline==='both').sort((a,b)=>b.elo[pool]-a.elo[pool]);
+  const podiumEl=document.getElementById('podium-section');
+  const tbody=document.getElementById('lb-body');
+  const empty=document.getElementById('lb-empty');
+  if(!fencers.length){podiumEl.style.display='none';tbody.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+
+  const showPodium=state.settings.podium&&fencers.length>=1;
+  podiumEl.style.display=showPodium?'flex':'none';
+  if(showPodium){
+    const top=fencers.slice(0,3);
+    const avatarSizes=[88,72,72];
+    podiumEl.innerHTML=top.map((f,i)=>{
+      const av=f.avatar?`<img src="${f.avatar}">`:'<span>'+getEmoji(f.name)+'</span>';
+      const streak=f.streak[pool]||0;
+      const onFire=state.settings.flame&&streak>=3;
+      const sz=avatarSizes[i];
+      // skull centred OVER the avatar face
+      const skullHtml=f.bounty
+        ?`<div class="podium-bounty-skull"><span class="skull-icon">💀</span>×${f.bounty.mult}${f.bounty.risk?' ⚡':''}</div>`
+        :'';
+      // skull sits ABOVE the avatar (stacked vertically), avatar not dimmed
+      const avatarHtml=`<div class="podium-avatar-wrap">
+          ${skullHtml}
+          <div class="podium-avatar">${av}</div>
+        </div>`;
+      // name: fire text + name-flame-canvas above it
+      const nameFire=onFire
+        ? `<div class="podium-name"><div class="name-flame-wrap">
+             <canvas class="name-flame-canvas podium-name-flame" data-id="${f.id}" style="height:40px"></canvas>
+             <span class="name-on-fire">${f.name}</span>
+           </div></div>`
+        : `<div class="podium-name">${f.name}</div>`;
+      const bases=['1ST','2ND','3RD'];
+      return `<div class="podium-card" style="position:relative" onclick="openProfile('${f.id}')">
+        ${i===0?'<div class="podium-crown">👑</div>':''}
+        ${avatarHtml}
+        ${nameFire}
+        <div class="podium-elo">${f.elo[pool]} ELO</div>
+        <div class="podium-base">${bases[i]}</div>
+      </div>`;
+    }).join('');
+    requestAnimationFrame(()=>initNameFlames('.podium-name-flame',40,1.2));
+  }
+
+  const rows=showPodium?fencers.slice(3):fencers;
+  const offset=showPodium?3:0;
+  tbody.innerHTML=rows.map((f,i)=>{
+    const rank=i+1+offset;
+    const rc=rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+    const av=f.avatar?`<img src="${f.avatar}">`:'<span>'+getEmoji(f.name)+'</span>';
+    const wins=f.wins[pool]||0,losses=f.losses[pool]||0,total=wins+losses;
+    const pct=total>0?Math.round(wins/total*100):0;
+    const delta=f.lastDelta[pool]||0;
+    const deltaHtml=state.settings.eloDelta?`<span class="lb-delta ${delta>=0?'pos':'neg'}">${delta>=0?'+':''}${delta}</span>`:'';
+    const streak=f.streak[pool]||0;
+    let stHtml='—';
+    if(streak>0){const fl=state.settings.flame&&streak>=3?` <span class="flame">🔥</span>`:'';stHtml=`<span style="color:var(--green)">W${streak}</span>${fl}`;}
+    else if(streak<0) stHtml=`<span style="color:var(--red)">L${Math.abs(streak)}</span>`;
+    const bountyHtml=f.bounty?`<span class="row-bounty-skull">💀 ×${f.bounty.mult}${f.bounty.risk?' ⚡':''}</span>`:'—';
+    const badges=[];
+    if(streak>=5) badges.push(`<span class="badge badge-streak">🔥 ${streak} streak</span>`);
+    if(f.bounty) badges.push(`<span class="badge badge-bounty">💀 Bounty</span>`);
+    if(pct>=75&&total>=3) badges.push(`<span class="badge badge-hot">Hot</span>`);
+    if((f.achievements||[]).length) badges.push(`<span class="badge badge-achieve">🏅 ${f.achievements.length}</span>`);
+    const rivalry=getTopRivalry(f.id);
+    if(rivalry) badges.push(`<span class="badge badge-rivalry">⚔️ vs ${rivalry}</span>`);
+    const ew=Math.min(100,Math.round(f.elo[pool]/800*100));
+    const onFire=state.settings.flame&&streak>=3;
+    // name: fire text + canvas above
+    const nameDisplay=onFire
+      ? `<div class="name-flame-wrap">
+           <canvas class="name-flame-canvas table-name-flame" style="height:30px"></canvas>
+           <span class="name-on-fire">${f.name}</span>
+         </div>`
+      : f.name;
+    // player note snippet (shown in table when not on podium)
+    const noteHtml=f.playerNote?`<span class="lb-note" title="${f.playerNote.replace(/"/g,'&quot;')}">— ${f.playerNote}</span>`:'';
+    return `<tr class="lb-row" onclick="openProfile('${f.id}')">
+      <td><span class="lb-rank ${rc}">${rank}</span></td>
+      <td><div class="lb-fencer">
+        <div class="lb-avatar" onclick="event.stopPropagation();openAvatarModal('${f.id}')">${av}</div>
+        <div style="min-width:0">
+          <div class="lb-name" style="display:flex;align-items:center;gap:0;flex-wrap:nowrap;overflow:hidden">${nameDisplay}${noteHtml}</div>
+          <div class="lb-badges">${badges.join('')}</div>
+        </div>
+      </div></td>
+      <td><div style="display:flex;flex-direction:column;gap:4px"><span class="lb-elo">${f.elo[pool]}</span><div class="elo-bar-wrap"><div class="elo-bar" style="width:${ew}%"></div></div></div></td>
+      <td>${deltaHtml}</td>
+      <td><span class="lb-wl">${wins}W / ${losses}L</span></td>
+      <td><span class="lb-winpct" style="color:${pct>=60?'var(--green)':pct<40?'var(--red)':'var(--text2)'}">${pct}%</span></td>
+      <td>${stHtml}</td>
+      <td>${bountyHtml}</td>
+    </tr>`;
+  }).join('');
+  requestAnimationFrame(()=>initNameFlames('.table-name-flame',30,0.85));
+  updateNews();
+}
+
+function getTopRivalry(fid){
+  const counts={};
+  state.matches.forEach(m=>{
+    if(m.f1===fid||m.f2===fid){
+      const opp=m.f1===fid?m.f2:m.f1;
+      counts[opp]=(counts[opp]||0)+1;
+    }
+  });
+  const top=Object.entries(counts).filter(([,n])=>n>=3).sort((a,b)=>b[1]-a[1])[0];
+  if(!top) return null;
+  const opp=state.fencers.find(x=>x.id===top[0]);
+  return opp?opp.name.split(' ')[0]:null;
+}
+
+function getEmoji(name){
+  const e=['🤺','⚔️','🏅','🎯','🦁','🐯','🦊','🐺','🦅','🔥'];
+  let h=0; for(let c of name) h+=c.charCodeAt(0);
+  return e[h%e.length];
+}
+
+// ══════════════════════════════════════════════
+//  AUTOCOMPLETE HELPERS
+// ══════════════════════════════════════════════
+function filterACGeneric(inputId,ddId,list,selectCb){
+  const q=document.getElementById(inputId).value.toLowerCase();
+  const dd=document.getElementById(ddId);
+  const filtered=list.filter(f=>f.name.toLowerCase().includes(q));
+  const pool=state.pool;
+  dd.innerHTML=filtered.map(f=>{
+    const av=f.avatar?`<img src="${f.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(getEmoji(f.name));
+    const elo=f.elo?.[pool]??'';
+    return `<div class="dropdown-item" onmousedown="(${selectCb?selectCb.name:'function(){}'}('${f.id}',this))" data-id="${f.id}">
+      <div class="di-avatar">${av}</div><span>${f.name}</span>${elo?`<span class="di-elo">${elo}</span>`:''}
+    </div>`;
+  }).join('')||`<div class="dropdown-item" style="color:var(--text3)">No results</div>`;
+  dd.classList.add('open');
+}
+
+function delayClose(ddId){
+  setTimeout(()=>document.getElementById(ddId)?.classList.remove('open'),200);
+}
+
+// Match modal AC
+function openMatchAC(key){
+  const disc=document.getElementById('match-discipline').value;
+  const list=state.fencers.filter(f=>f.discipline===disc||f.discipline==='both');
+  renderMatchDropdown(key,list);
+  document.getElementById(key+'-dropdown').classList.add('open');
+}
+function filterMatchAC(key){
+  const disc=document.getElementById('match-discipline').value;
+  const q=document.getElementById(key+'-input').value.toLowerCase();
+  const list=state.fencers.filter(f=>(f.discipline===disc||f.discipline==='both')&&f.name.toLowerCase().includes(q));
+  renderMatchDropdown(key,list);
+  document.getElementById(key+'-dropdown').classList.add('open');
+  acSelected[key]=null; updateEloPreview();
+}
+function renderMatchDropdown(key,list){
+  const disc=document.getElementById('match-discipline').value;
+  document.getElementById(key+'-dropdown').innerHTML=list.map(f=>{
+    const av=f.avatar?`<img src="${f.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(getEmoji(f.name));
+    return `<div class="dropdown-item" onmousedown="selectMatchFencer('${key}','${f.id}')">
+      <div class="di-avatar">${av}</div><span>${f.name}</span><span class="di-elo">${f.elo[disc]}</span>
+    </div>`;
+  }).join('')||`<div class="dropdown-item" style="color:var(--text3)">No results</div>`;
+}
+function selectMatchFencer(key,id){
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  acSelected[key]=id;
+  document.getElementById(key+'-input').value=f.name;
+  document.getElementById(key+'-dropdown').classList.remove('open');
+  updateEloPreview();
+}
+function clearMatchFencers(){
+  acSelected.f1=null; acSelected.f2=null;
+  document.getElementById('f1-input').value='';
+  document.getElementById('f2-input').value='';
+  updateEloPreview();
+}
+
+// Bounty AC
+function selectBountyFencer(id, el){
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  acSelected.bounty=id;
+  document.getElementById('bounty-target-input').value=f.name;
+  document.getElementById('bounty-target-dd').classList.remove('open');
+}
+
+// Generic trash talk AC (just sets field value)
+function setupTauntAC(){
+  ['taunt-from','taunt-target'].forEach(inputId=>{
+    const dd=inputId+'-dd';
+    document.getElementById(inputId).addEventListener('input',()=>{
+      filterACGeneric(inputId,dd,state.fencers,null);
+      // patch click handlers since we can't pass a real cb through string
+      document.querySelectorAll(`#${dd} .dropdown-item`).forEach(item=>{
+        item.onmousedown=()=>{
+          const id=item.dataset.id;
+          const f=state.fencers.find(x=>x.id===id);
+          if(f) document.getElementById(inputId).value=f.name;
+          document.getElementById(dd).classList.remove('open');
+        };
+      });
+    });
+    document.getElementById(inputId).addEventListener('focus',()=>{
+      filterACGeneric(inputId,dd,state.fencers,null);
+      document.querySelectorAll(`#${dd} .dropdown-item`).forEach(item=>{
+        item.onmousedown=()=>{
+          const id=item.dataset.id;
+          const f=state.fencers.find(x=>x.id===id);
+          if(f) document.getElementById(inputId).value=f.name;
+          document.getElementById(dd).classList.remove('open');
+        };
+      });
+    });
+  });
+}
+
+function updateEloPreview(){
+  const f1id=acSelected.f1,f2id=acSelected.f2;
+  const s1=parseInt(document.getElementById('score1').value);
+  const s2=parseInt(document.getElementById('score2').value);
+  const disc=document.getElementById('match-discipline').value;
+  const prev=document.getElementById('elo-preview');
+  if(!f1id||!f2id){prev.textContent='Select both fencers to preview ELO change';return;}
+  const f1=state.fencers.find(x=>x.id===f1id);
+  const f2=state.fencers.find(x=>x.id===f2id);
+  if(!isNaN(s1)&&!isNaN(s2)&&s1!==s2){
+    const win=s1>s2?f1:f2,lose=win===f1?f2:f1;
+    const ws=win===f1?s1:s2,ls=win===f1?s2:s1;
+    const {wGain,lLoss}=calcElo(win.elo[disc],lose.elo[disc],ws,ls,lose.bounty);
+    // Risk mode preview: if bounty on winner's target and risk on, show extra loss
+    let riskNote='';
+    if(lose.bounty?.risk) riskNote=`  <span style="color:var(--purple)">(challenger risked ±${lose.bounty.penalty} extra)</span>`;
+    prev.innerHTML=`<strong>${win.name}</strong> wins → <span style="color:var(--green)">+${wGain}</span>${lose.bounty?` <span style="color:var(--purple)">×${lose.bounty.mult} bounty!</span>`:''} ELO &nbsp;|&nbsp; <strong>${lose.name}</strong> → <span style="color:var(--red)">-${lLoss}</span> ELO${riskNote}`;
+  }else{
+    prev.innerHTML=`${f1.name} <span style="color:var(--text3)">(${f1.elo[disc]})</span> vs ${f2.name} <span style="color:var(--text3)">(${f2.elo[disc]})</span> — enter scores to preview`;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  RECORD MATCH
+// ══════════════════════════════════════════════
+function openMatchModal(){
+  document.getElementById('match-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('match-discipline').value=state.pool;
+  document.getElementById('f1-input').value='';
+  document.getElementById('f2-input').value='';
+  document.getElementById('score1').value='';
+  document.getElementById('score2').value='';
+  document.getElementById('elo-preview').textContent='Select fencers and scores to preview ELO change';
+  acSelected.f1=null; acSelected.f2=null;
+  document.getElementById('match-overlay').classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function recordMatch(){
+  const f1id=acSelected.f1,f2id=acSelected.f2;
+  const s1=parseInt(document.getElementById('score1').value);
+  const s2=parseInt(document.getElementById('score2').value);
+  const disc=document.getElementById('match-discipline').value;
+  const date=document.getElementById('match-date').value||new Date().toISOString().split('T')[0];
+  if(!f1id||!f2id){showToast('error','Select both fencers');return;}
+  if(f1id===f2id){showToast('error','Cannot match a fencer against themselves');return;}
+  if(isNaN(s1)||isNaN(s2)){showToast('error','Enter both scores');return;}
+  if(s1===s2){showToast('error','Scores cannot be equal');return;}
+
+  const f1=state.fencers.find(x=>x.id===f1id);
+  const f2=state.fencers.find(x=>x.id===f2id);
+  const winner=s1>s2?f1:f2, loser=winner===f1?f2:f1;
+  const ws=winner===f1?s1:s2, ls=winner===f1?s2:s1;
+
+  // Capture prev streaks before modifying
+  const prevWinnerStreak=winner.streak[disc]||0;
+  const prevLoserStreak=loser.streak[disc]||0;
+
+  const bounty=loser.bounty;
+  const {wGain,lLoss}=calcElo(winner.elo[disc],loser.elo[disc],ws,ls,bounty);
+
+  // ── RISK MODE: if bounty holder (loser) WON, challenger would pay extra.
+  // In this case winner beat the bounty holder, so NO risk penalty.
+  // But if bounty is on winner (someone had a bounty and then they WON), 
+  // that doesn't apply here either. Risk mode applies to the challenger who LOSES.
+  // Scenario: Bounty is on fencer X. Challenger fights X and LOSES → challenger loses extra ELO.
+  // Here: loser = bounty holder → winner beat them → no risk penalty on winner.
+  // The risk penalty is: if the LOSER had a bounty AND risk=true AND the winner LOST (impossible here by definition).
+  // Correct interpretation: bounty is on the TARGET. When anyone fights target and LOSES, they lose extra.
+  // That means: if bounty.risk && winner.id !== bounty holder, challenger (=winner attempting the bounty but failing) loses extra.
+  // But winner WON here — so we check the OTHER direction: did loser try to take winner's bounty and fail?
+  // Actually: bounty is on loser. Challenger = winner. Winner beat the target = winner gains mult ELO. No penalty.
+  // Risk penalty fires when: bounty is on X, challenger Y fights X, Y LOSES → Y (=loser here if loser challenged) loses extra.
+  // So: bounty is on winner. Loser challenged winner and lost → loser loses extra.
+  let extraLoss=0;
+  if(winner.bounty?.risk){
+    extraLoss=winner.bounty.penalty||0;
+  }
+
+  winner.elo[disc]+=wGain;
+  loser.elo[disc]=Math.max(100,loser.elo[disc]-lLoss-extraLoss);
+  if(winner.elo[disc]>(winner.peakElo?.[disc]||0)) winner.peakElo[disc]=winner.elo[disc];
+
+  winner.wins[disc]=(winner.wins[disc]||0)+1;
+  loser.losses[disc]=(loser.losses[disc]||0)+1;
+  winner.lastDelta[disc]=wGain;
+  loser.lastDelta[disc]=-(lLoss+extraLoss);
+
+  // Streaks
+  winner.streak[disc]=(prevWinnerStreak<0)?1:(prevWinnerStreak+1);
+  loser.streak[disc]=(prevLoserStreak>0)?-1:(prevLoserStreak-1);
+
+  // ELO history
+  if(!winner.eloHistory[disc]) winner.eloHistory[disc]=[];
+  if(!loser.eloHistory[disc]) loser.eloHistory[disc]=[];
+  winner.eloHistory[disc].push(winner.elo[disc]);
+  loser.eloHistory[disc].push(loser.elo[disc]);
+
+  // Check achievements
+  const pool=state.fencers.filter(x=>x.discipline===disc||x.discipline==='both');
+  checkAchievements(winner,disc,winner,loser,null,prevWinnerStreak);
+  checkAchievements(loser,disc,winner,loser,null,prevLoserStreak);
+
+  // Clear bounty on loser if beaten (bounty claimed)
+  const bountyNote=bounty?` 🎯 Bounty claimed! (×${bounty.mult})`:'';
+  const riskNote=(extraLoss>0)?` ⚡ Risk penalty: ${loser.name} lost extra ${extraLoss} ELO`:'';
+
+  // Store match
+  const matchObj={
+    id:'m'+Date.now(),f1:f1.id,f2:f2.id,score1:s1,score2:s2,winner:winner.id,
+    discipline:disc,date,
+    eloChange:{[winner.id]:wGain,[loser.id]:-(lLoss+extraLoss)},
+    bountyApplied:!!bounty,extraLoss
+  };
+  state.matches.push(matchObj);
+  if(loser.bounty) loser.bounty=null;
+
+  saveData(); // AUTO-SAVE
+  closeModal('match-overlay');
+  renderLeaderboard();
+  showToast('success',`⚔️ ${winner.name} defeated ${loser.name} ${ws}–${ls} (+${wGain} ELO)${bountyNote}`);
+  if(riskNote) setTimeout(()=>showToast('success',riskNote),600);
+}
+
+// ══════════════════════════════════════════════
+//  BOUNTY MODAL
+// ══════════════════════════════════════════════
+function openBountyModal(){
+  document.getElementById('bounty-target-input').value='';
+  acSelected.bounty=null;
+  document.getElementById('bounty-risk').checked=false;
+  document.getElementById('bounty-risk-group').style.display='none';
+  document.getElementById('bounty-note').value='';
+  document.getElementById('bounty-mult').value='1.5';
+  document.getElementById('bounty-overlay').classList.add('open');
+}
+function toggleBountyRisk(){
+  document.getElementById('bounty-risk-group').style.display=document.getElementById('bounty-risk').checked?'block':'none';
+}
+function saveBounty(){
+  const id=acSelected.bounty;
+  if(!id){showToast('error','Select a target fencer');return;}
+  const mult=parseFloat(document.getElementById('bounty-mult').value)||1.5;
+  const risk=document.getElementById('bounty-risk').checked;
+  const penalty=parseInt(document.getElementById('bounty-penalty').value)||20;
+  const note=document.getElementById('bounty-note').value;
+  const f=state.fencers.find(x=>x.id===id);
+  f.bounty={mult,risk,penalty:risk?penalty:0,note};
+  saveData();
+  closeModal('bounty-overlay');
+  renderLeaderboard();
+  showToast('success',`🎯 Bounty placed on ${f.name} (×${mult}${risk?' ⚡ risk':''})!`);
+}
+
+// ══════════════════════════════════════════════
+//  PLAYER PROFILE
+// ══════════════════════════════════════════════
+function renderPlayers(){
+  const q=document.getElementById('player-search').value.toLowerCase();
+  const container=document.getElementById('players-grid');
+  const list=state.fencers.filter(f=>f.name.toLowerCase().includes(q));
+  container.innerHTML=list.map(f=>{
+    const pool=f.discipline==='sabre'?'sabre':'foil';
+    const wins=f.wins[pool]||0,losses=f.losses[pool]||0;
+    const pct=wins+losses>0?Math.round(wins/(wins+losses)*100):0;
+    const av=f.avatar?`<img src="${f.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(getEmoji(f.name));
+    return `<div class="settings-section" style="cursor:pointer;transition:transform .2s" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform=''" onclick="openProfile('${f.id}')">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div class="lb-avatar" style="width:48px;height:48px;font-size:22px" onclick="event.stopPropagation();openAvatarModal('${f.id}')">${av}</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">${f.name}</div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">${f.discipline}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="stat-card" style="padding:10px"><div class="s-label">ELO</div><div class="s-val" style="font-size:22px">${f.elo[pool]}</div></div>
+        <div class="stat-card" style="padding:10px"><div class="s-label">Win %</div><div class="s-val" style="font-size:22px;color:${pct>=60?'var(--green)':pct<40?'var(--red)':'var(--text)'}">${pct}%</div></div>
+      </div>
+    </div>`;
+  }).join('')||'<div class="empty"><div class="e-icon">🔍</div><div class="e-text">No fencers found</div></div>';
+}
+
+function openProfile(id){
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  const pool=f.discipline==='sabre'?'sabre':'foil';
+  const wins=f.wins[pool]||0,losses=f.losses[pool]||0,total=wins+losses;
+  const pct=total>0?Math.round(wins/total*100):0;
+  const streak=f.streak[pool]||0;
+  const av=f.avatar?`<img src="${f.avatar}" style="width:100%;height:100%;object-fit:cover">`:(getEmoji(f.name));
+
+  // ELO volatility
+  const hist=f.eloHistory[pool]||[];
+  let volatility=0;
+  if(hist.length>2){
+    const diffs=hist.slice(1).map((v,i)=>Math.abs(v-hist[i]));
+    volatility=Math.round(diffs.reduce((a,b)=>a+b,0)/diffs.length);
+  }
+  const volClass=volatility>20?'volatility-high':volatility>10?'volatility-med':'volatility-low';
+  const volLabel=volatility>20?'High':'Low';
+
+  // Matches
+  const fMatches=state.matches.filter(m=>m.f1===id||m.f2===id).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const matchHtml=fMatches.slice(0,20).map(m=>{
+    const isF1=m.f1===id;
+    const oppId=isF1?m.f2:m.f1;
+    const opp=state.fencers.find(x=>x.id===oppId);
+    const myS=isF1?m.score1:m.score2,oppS=isF1?m.score2:m.score1;
+    const won=m.winner===id;
+    const delta=m.eloChange?.[id]||0;
+    return `<div class="match-item">
+      <div class="match-result ${won?'W':'L'}">${won?'W':'L'}</div>
+      <div class="match-info">
+        <div class="match-vs">vs ${opp?opp.name:'Unknown'}</div>
+        <div class="match-score">${myS}–${oppS} · ${m.discipline} · ${m.date}</div>
+      </div>
+      <div class="match-elo-delta" style="color:${delta>=0?'var(--green)':'var(--red)'}">${delta>=0?'+':''}${delta}</div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:13px;padding:12px 0">No matches recorded</div>';
+
+  // Opponents record
+  const oppStats={};
+  fMatches.forEach(m=>{const o=m.f1===id?m.f2:m.f1;if(!oppStats[o])oppStats[o]={w:0,l:0};m.winner===id?oppStats[o].w++:oppStats[o].l++;});
+
+  // Lucky matchup & nemesis
+  let luckyOpp=null,nemesisOpp=null,bestPct=-1,worstPct=101;
+  Object.entries(oppStats).forEach(([oid,s])=>{
+    const t=s.w+s.l; if(t<2) return;
+    const p=s.w/t;
+    if(p>bestPct){bestPct=p;luckyOpp=oid;}
+    if(p<worstPct){worstPct=p;nemesisOpp=oid;}
+  });
+  const luckyF=luckyOpp?state.fencers.find(x=>x.id===luckyOpp):null;
+  const nemF=nemesisOpp&&nemesisOpp!==luckyOpp?state.fencers.find(x=>x.id===nemesisOpp):null;
+
+  const oppsHtml=Object.entries(oppStats).sort((a,b)=>(b[1].w+b[1].l)-(a[1].w+a[1].l)).slice(0,6).map(([oid,s])=>{
+    const opp=state.fencers.find(x=>x.id===oid);
+    const total=s.w+s.l;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span>${opp?opp.name:'Unknown'}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px"><span style="color:var(--green)">${s.w}W</span> / <span style="color:var(--red)">${s.l}L</span> (${total})</span>
+    </div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:13px">No opponents yet</div>';
+
+  // Achievements
+  const achieveHtml=ACHIEVEMENTS.map(a=>{
+    const earned=(f.achievements||[]).includes(a.id);
+    return `<div class="achieve-card ${earned?'earned':'locked'}">
+      <div class="achieve-icon">${a.icon}</div>
+      <div><div class="achieve-name">${a.name}</div><div class="achieve-desc">${a.desc}</div></div>
+    </div>`;
+  }).join('');
+
+  // Chart
+  const chartHtml=hist.length>1?renderMiniChart(hist,pool):'<div style="color:var(--text3);font-size:13px">Need more matches for chart</div>';
+
+  // Bounty section
+  const bountySection=f.bounty?`
+    <div style="background:rgba(192,168,255,0.08);border:1px solid rgba(192,168,255,0.2);border-radius:var(--radius2);padding:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--purple);margin-bottom:4px">🎯 Active Bounty</div>
+        <div style="font-size:12px;color:var(--text2)">×${f.bounty.mult} ELO for next victor${f.bounty.risk?' · ⚡ Risk mode (+${f.bounty.penalty} extra loss)':''}</div>
+        ${f.bounty.note?`<div style="font-size:12px;color:var(--text3);margin-top:4px;font-style:italic">"${f.bounty.note}"</div>`:''}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removeBounty('${f.id}')">Remove Bounty</button>
+    </div>`:'';
+
+  // Season badges
+  const seasonBadges=state.seasons.filter(s=>s.champion===id).map(s=>`<span class="season-badge">🏆 ${s.name} Champion</span>`).join(' ');
+
+  document.getElementById('profile-content').innerHTML=`
+    <div class="player-hero">
+      <div class="player-big-avatar" onclick="openAvatarModal('${f.id}')">${av}</div>
+      <div class="player-info">
+        <div class="player-name">${f.name}</div>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">${seasonBadges}</div>
+        <div class="player-meta">
+          <span>⚔️ ${f.discipline}</span>
+          <span style="font-family:'JetBrains Mono',monospace;color:var(--accent)">${f.elo[pool]} ELO</span>
+          <span style="color:var(--text3)">Peak: <strong style="color:var(--gold)">${f.peakElo?.[pool]||f.elo[pool]}</strong></span>
+          <span>${wins}W / ${losses}L</span>
+          <span style="color:${pct>=60?'var(--green)':pct<40?'var(--red)':'var(--text2)'}">${pct}% Win Rate</span>
+          ${streak>0?`<span style="color:var(--green)">🔥 ${streak} win streak</span>`:''}
+          <span>Volatility: <span class="${volClass}">${volLabel} (±${volatility})</span></span>
+        </div>
+        ${luckyF?`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag-lucky">🍀 Lucky vs ${luckyF.name} (${Math.round(bestPct*100)}%)</span>
+          ${nemF?`<span class="tag-nemesis">💀 Nemesis: ${nemF.name} (${Math.round(worstPct*100)}%)</span>`:''}
+        </div>`:''}
+        ${f.playerNote?`<div style="margin-top:10px;font-size:13px;color:var(--text2);font-style:italic;background:var(--bg3);border-radius:var(--radius2);padding:8px 12px;border-left:3px solid var(--accent)">"${f.playerNote}"</div>`:''}
+      </div>
+    </div>
+    ${bountySection}
+    <div class="stat-grid">
+      <div class="stat-card"><div class="s-label">ELO</div><div class="s-val">${f.elo[pool]}</div></div>
+      <div class="stat-card"><div class="s-label">Peak ELO</div><div class="s-val" style="color:var(--gold)">${f.peakElo?.[pool]||f.elo[pool]}</div></div>
+      <div class="stat-card"><div class="s-label">Wins</div><div class="s-val" style="color:var(--green)">${wins}</div></div>
+      <div class="stat-card"><div class="s-label">Losses</div><div class="s-val" style="color:var(--red)">${losses}</div></div>
+      <div class="stat-card"><div class="s-label">Win Rate</div><div class="s-val" style="color:${pct>=60?'var(--green)':pct<40?'var(--red)':'var(--text)'}">${pct}%</div></div>
+      <div class="stat-card"><div class="s-label">Matches</div><div class="s-val">${total}</div></div>
+      <div class="stat-card"><div class="s-label">Streak</div><div class="s-val" style="color:${streak>0?'var(--green)':streak<0?'var(--red)':'var(--text2)'}">${streak===0?'—':(streak>0?'W':'L')+Math.abs(streak)}</div></div>
+      <div class="stat-card"><div class="s-label">Achievements</div><div class="s-val" style="color:var(--cyan)">${(f.achievements||[]).length}</div></div>
+    </div>
+    <div class="chart-wrap"><div class="chart-title">ELO Over Time</div>${chartHtml}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+      <div><div class="chart-title" style="margin-bottom:12px">Head-to-Head</div>${oppsHtml}</div>
+      <div><div class="chart-title" style="margin-bottom:12px">Recent Matches</div><div class="match-list">${matchHtml}</div></div>
+    </div>
+    <div><div class="chart-title" style="margin-bottom:12px">Achievements</div><div class="achieve-grid">${achieveHtml}</div></div>
+    <div style="margin-top:20px">
+      <div class="chart-title" style="margin-bottom:10px">Player Note</div>
+      <div style="display:flex;gap:10px">
+        <input class="form-input" id="profile-note-input" value="${(f.playerNote||'').replace(/"/g,'&quot;')}" placeholder="Set a personal note shown on the leaderboard..." maxlength="80" style="flex:1">
+        <button class="btn btn-primary btn-sm" onclick="savePlayerNote('${f.id}')">Save</button>
+        ${f.playerNote?`<button class="btn btn-sm" onclick="clearPlayerNote('${f.id}')">Clear</button>`:''}
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">Max 80 chars · shows as italic text next to name in leaderboard</div>
+    </div>
+  `;
+  document.getElementById('profile-overlay').classList.add('open');
+}
+
+function removeBounty(id){
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  f.bounty=null;
+  saveData();
+  closeModal('profile-overlay');
+  renderLeaderboard();
+  showToast('success',`🎯 Bounty removed from ${f.name}`);
+}
+
+function savePlayerNote(id){
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  const val=document.getElementById('profile-note-input')?.value.trim()||'';
+  f.playerNote=val;
+  saveData();
+  renderLeaderboard();
+  showToast('success','📝 Note saved!');
+}
+
+function clearPlayerNote(id){
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  f.playerNote='';
+  saveData();
+  closeModal('profile-overlay');
+  renderLeaderboard();
+}
+
+function renderMiniChart(history,pool){
+  const w=600,h=160,pad=24;
+  const min=Math.min(...history)-20,max=Math.max(...history)+20;
+  const range=max-min||1;
+  const step=(w-pad*2)/(history.length-1||1);
+  const pts=history.map((v,i)=>{
+    const x=pad+i*step;
+    const y=h-pad-((v-min)/range)*(h-pad*2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const color=pool==='sabre'?'var(--sabre)':'var(--foil)';
+  const lastX=pad+(history.length-1)*step;
+  const areaPath=`M${pts[0]} L${pts.join(' L')} L${lastX.toFixed(1)},${h-pad} L${pad},${h-pad} Z`;
+  return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="cg${pool}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${areaPath}" fill="url(#cg${pool})"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${history.map((v,i)=>{const x=pad+i*step,y=h-pad-((v-min)/range)*(h-pad*2);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${color}"/><text x="${x.toFixed(1)}" y="${(y-9).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--text3)" font-family="JetBrains Mono">${v}</text>`;}).join('')}
+  </svg>`;
+}
+
+// ══════════════════════════════════════════════
+//  ALL MATCHES
+// ══════════════════════════════════════════════
+function renderAllMatches(){
+  const list=[...state.matches].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const container=document.getElementById('all-matches-list');
+  const empty=document.getElementById('matches-empty');
+  if(!list.length){container.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  container.innerHTML=list.map(m=>{
+    const f1=state.fencers.find(x=>x.id===m.f1);
+    const f2=state.fencers.find(x=>x.id===m.f2);
+    const winner=state.fencers.find(x=>x.id===m.winner);
+    const dot=m.discipline==='sabre'?'var(--sabre)':'var(--foil)';
+    return `<div class="match-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:${dot};flex-shrink:0"></div>
+      <div class="match-info">
+        <div class="match-vs">${f1?f1.name:'?'} vs ${f2?f2.name:'?'} — <span style="color:var(--accent)">🏆 ${winner?winner.name:'?'}</span></div>
+        <div class="match-score">${m.score1}–${m.score2} · ${m.discipline}${m.bountyApplied?' · 🎯 Bounty claimed':''}</div>
+      </div>
+      <div class="match-date">${m.date}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  RIVALRIES
+// ══════════════════════════════════════════════
+function renderRivalries(){
+  const pairs={};
+  state.matches.forEach(m=>{
+    const key=[m.f1,m.f2].sort().join('|');
+    if(!pairs[key]) pairs[key]={f1:m.f1,f2:m.f2,matches:[],w1:0,w2:0};
+    pairs[key].matches.push(m);
+    if(m.winner===m.f1) pairs[key].w1++; else pairs[key].w2++;
+  });
+  const sorted=Object.values(pairs).filter(p=>p.matches.length>=2).sort((a,b)=>b.matches.length-a.matches.length);
+  const el=document.getElementById('rivalries-list');
+  if(!sorted.length){el.innerHTML='<div class="empty"><div class="e-icon">🔥</div><div class="e-text">No rivalries yet — fencers need 2+ meetings to form a rivalry.</div></div>';return;}
+  el.innerHTML=sorted.map(p=>{
+    const fa=state.fencers.find(x=>x.id===p.f1);
+    const fb=state.fencers.find(x=>x.id===p.f2);
+    if(!fa||!fb) return '';
+    const lastMatch=p.matches[p.matches.length-1];
+    const leader=p.w1>p.w2?fa:p.w2>p.w1?fb:null;
+    const intensity=p.matches.length>=8?'🔥🔥🔥':p.matches.length>=5?'🔥🔥':'🔥';
+    return `<div class="rivalry-card" onclick="openProfile('${p.f1}')">
+      <div style="font-size:28px">${intensity}</div>
+      <div class="rivalry-names">
+        <div style="font-size:15px">${fa.name} <span style="color:var(--text3)">vs</span> ${fb.name}</div>
+        <div class="rivalry-record">${p.w1}–${p.w2} · ${p.matches.length} matches · last: ${lastMatch.date}</div>
+        ${leader?`<div style="font-size:12px;color:var(--accent);margin-top:4px">${leader.name} leads the series</div>`:'<div style="font-size:12px;color:var(--text2);margin-top:4px">Dead even 🤝</div>'}
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:\'Bebas Neue\',sans-serif;font-size:28px;line-height:1">${p.w1} – ${p.w2}</div>
+        <div style="font-size:11px;color:var(--text3)">${p.matches[0].discipline}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  HEATMAP
+// ══════════════════════════════════════════════
+function renderHeatmap(){
+  const fencers=state.fencers;
+  const wrap=document.getElementById('heatmap-wrap');
+  if(fencers.length<2){wrap.innerHTML='<div class="empty"><div class="e-icon">🗺️</div><div class="e-text">Add more fencers to see the heatmap.</div></div>';return;}
+  const counts={};
+  state.matches.forEach(m=>{
+    const k=[m.f1,m.f2].sort().join('|');
+    counts[k]=(counts[k]||0)+1;
+  });
+  const maxC=Math.max(1,...Object.values(counts));
+  const names=fencers.map(f=>`<th style="padding:6px 10px;font-size:11px;color:var(--text2);white-space:nowrap;max-width:80px;overflow:hidden;text-overflow:ellipsis">${f.name.split(' ')[0]}</th>`).join('');
+  const rows=fencers.map((fa,i)=>{
+    const cells=fencers.map((fb,j)=>{
+      if(i===j) return `<td class="heatmap-cell" style="background:var(--bg4);color:var(--text3)">—</td>`;
+      const k=[fa.id,fb.id].sort().join('|');
+      const c=counts[k]||0;
+      const intensity=c/maxC;
+      const bg=c===0?'var(--bg3)':`rgba(74,158,255,${0.1+intensity*0.6})`;
+      const col=c===0?'var(--text3)':'var(--text)';
+      return `<td class="heatmap-cell" style="background:${bg};color:${col}" title="${fa.name} vs ${fb.name}: ${c} match${c!==1?'es':''}">${c||'·'}</td>`;
+    }).join('');
+    return `<tr><th style="padding:6px 10px;font-size:11px;color:var(--text2);text-align:left;white-space:nowrap">${fa.name.split(' ')[0]}</th>${cells}</tr>`;
+  }).join('');
+  wrap.innerHTML=`<table class="heatmap-table"><thead><tr><th></th>${names}</tr></thead><tbody>${rows}</tbody></table>
+  <div style="margin-top:12px;font-size:12px;color:var(--text3);display:flex;align-items:center;gap:8px">
+    <span>Intensity:</span>
+    <div style="display:flex;gap:4px">${[0,0.2,0.4,0.6,0.8,1].map(v=>`<div style="width:20px;height:12px;border-radius:2px;background:rgba(74,158,255,${0.1+v*0.6})"></div>`).join('')}</div>
+    <span>low → high matches</span>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  SEASONS
+// ══════════════════════════════════════════════
+function renderSeasons(){
+  const cur=state.currentSeason||{name:'Season 1',startDate:'?'};
+  const pool=state.pool;
+  const sorted=[...state.fencers].filter(f=>f.discipline===pool||f.discipline==='both').sort((a,b)=>b.elo[pool]-a.elo[pool]);
+  const topHtml=sorted.slice(0,3).map((f,i)=>{
+    const medals=['🥇','🥈','🥉'];
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:18px">${medals[i]}</span>
+      <span style="flex:1;font-weight:600">${f.name}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent)">${f.elo[pool]}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('current-season-info').innerHTML=`
+    <div style="font-size:14px;margin-bottom:12px">
+      <span class="season-badge">📅 ${cur.name}</span>
+      <span style="color:var(--text3);margin-left:10px;font-size:12px">Started ${cur.startDate}</span>
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Current top standings (${pool})</div>
+    ${topHtml||'<div style="color:var(--text3);font-size:13px">No fencers yet</div>'}
+  `;
+  const past=document.getElementById('past-seasons-list');
+  if(!state.seasons.length){past.innerHTML='<div class="empty"><div class="e-icon">🗓️</div><div class="e-text">No archived seasons yet.</div></div>';return;}
+  past.innerHTML=state.seasons.map(s=>{
+    const champ=state.fencers.find(x=>x.id===s.champion);
+    return `<div class="settings-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="settings-title" style="margin-bottom:0">${s.name}</div>
+        <span style="font-size:12px;color:var(--text3)">${s.startDate} → ${s.endDate}</span>
+      </div>
+      <div style="font-size:13px">🏆 Champion: <strong style="color:var(--gold)">${champ?champ.name:'Unknown'}</strong></div>
+      <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">
+        ${s.standings.slice(0,6).map((r,i)=>{
+          const f=state.fencers.find(x=>x.id===r.id);
+          return `<div style="font-size:12px;padding:6px;background:var(--bg3);border-radius:6px;display:flex;align-items:center;gap:6px">
+            <span style="color:var(--text3)">#${i+1}</span><span>${f?f.name:'?'}</span>
+            <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:11px">${r.elo}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).reverse().join('');
+}
+
+function endSeason(){
+  document.getElementById('season-name').value=`Season ${(state.seasons.length+2)}`;
+  document.getElementById('season-overlay').classList.add('open');
+}
+
+function confirmEndSeason(){
+  const name=document.getElementById('season-name').value.trim()||`Season ${state.seasons.length+1}`;
+  const pool=state.pool;
+  const sorted=[...state.fencers].filter(f=>f.discipline===pool||f.discipline==='both').sort((a,b)=>b.elo[pool]-a.elo[pool]);
+  const standings=sorted.map(f=>({id:f.id,elo:f.elo[pool]}));
+  const champ=sorted[0];
+  state.seasons.push({
+    name,
+    startDate:state.currentSeason?.startDate||'?',
+    endDate:new Date().toISOString().split('T')[0],
+    champion:champ?.id,
+    standings
+  });
+  // Reset ELO
+  const start=state.config.startElo||500;
+  state.fencers.forEach(f=>{ f.elo.foil=start; f.elo.sabre=start; f.lastDelta={foil:0,sabre:0}; f.eloHistory={foil:[start],sabre:[start]}; });
+  state.currentSeason={name:`Season ${state.seasons.length+1}`,startDate:new Date().toISOString().split('T')[0]};
+  saveData();
+  closeModal('season-overlay');
+  renderLeaderboard();
+  renderSeasons();
+  showToast('success',`🏁 ${name} archived! ELO reset.${champ?` 🏆 Champion: ${champ.name}`:''}`);
+}
+
+// ══════════════════════════════════════════════
+//  TRASH TALK
+// ══════════════════════════════════════════════
+function renderTaunts(){
+  const list=[...state.taunts].reverse();
+  const el=document.getElementById('taunt-list');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="e-icon">💬</div><div class="e-text">No taunts yet. Who\'s feeling brave?</div></div>';return;}
+  el.innerHTML=list.map(t=>{
+    const ago=timeAgo(t.ts);
+    const target=t.target?` → <span style="color:var(--red)">@${t.target}</span>`:'';
+    return `<div class="taunt-item">
+      <div class="taunt-author"><strong>${t.from}</strong>${target} <span style="color:var(--text3);font-weight:400">· ${ago}</span></div>
+      <div class="taunt-text">"${t.text}"</div>
+    </div>`;
+  }).join('');
+}
+
+function postTaunt(){
+  const from=document.getElementById('taunt-from').value.trim();
+  const target=document.getElementById('taunt-target').value.trim();
+  const text=document.getElementById('taunt-text').value.trim();
+  if(!from||!text){showToast('error','Fill in your name and message');return;}
+  state.taunts.push({id:'t'+Date.now(),from,target:target||null,text,ts:Date.now()});
+  saveData();
+  document.getElementById('taunt-from').value='';
+  document.getElementById('taunt-target').value='';
+  document.getElementById('taunt-text').value='';
+  renderTaunts();
+  showToast('success','💬 Taunt posted!');
+}
+
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+// ══════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════
+function renderSettings(){
+  document.getElementById('tog-news').checked=state.settings.news!==false;
+  document.getElementById('tog-flame').checked=state.settings.flame!==false;
+  document.getElementById('tog-elo-delta').checked=state.settings.eloDelta!==false;
+  document.getElementById('tog-podium').checked=state.settings.podium!==false;
+  document.getElementById('cfg-k').value=state.config.k||32;
+  document.getElementById('cfg-start-elo').value=state.config.startElo||500;
+  document.getElementById('cfg-score-weight').value=state.config.scoreWeight??0.5;
+  const list=document.getElementById('fencer-manage-list');
+  list.innerHTML=state.fencers.map(f=>{
+    const pool=f.discipline==='sabre'?'sabre':'foil';
+    const av=f.avatar?`<img src="${f.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(getEmoji(f.name));
+    return `<div class="toggle-row" style="gap:12px">
+      <div class="lb-avatar" style="width:36px;height:36px;font-size:16px;flex-shrink:0;cursor:pointer" onclick="openAvatarModal('${f.id}')">${av}</div>
+      <div style="flex:1"><div style="font-size:14px;font-weight:500">${f.name}</div><div style="font-size:12px;color:var(--text3)">${f.discipline} · ${f.elo[pool]} ELO</div></div>
+      <button class="btn btn-danger btn-sm" onclick="removeFencer('${f.id}')">Remove</button>
+    </div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:13px;padding:12px 0">No fencers yet</div>';
+}
+
+function applySettings(){
+  state.settings.news=document.getElementById('tog-news').checked;
+  state.settings.flame=document.getElementById('tog-flame').checked;
+  state.settings.eloDelta=document.getElementById('tog-elo-delta').checked;
+  state.settings.podium=document.getElementById('tog-podium').checked;
+  saveData();
+  document.getElementById('news-bar').style.display=state.settings.news?'flex':'none';
+}
+
+function saveConfig(){
+  state.config.k=parseInt(document.getElementById('cfg-k').value)||32;
+  state.config.startElo=parseInt(document.getElementById('cfg-start-elo').value)||500;
+  state.config.scoreWeight=parseFloat(document.getElementById('cfg-score-weight').value)||0;
+  saveData();
+  showToast('success','⚙️ Config saved!');
+}
+
+function addFencer(){
+  const name=document.getElementById('new-name').value.trim();
+  const disc=document.getElementById('new-discipline').value;
+  if(!name){showToast('error','Enter a name');return;}
+  if(state.fencers.find(f=>f.name.toLowerCase()===name.toLowerCase())){showToast('error','Name already exists');return;}
+  const id='f'+Date.now();
+  const s=state.config.startElo||500;
+  state.fencers.push({id,name,discipline:disc,elo:{foil:s,sabre:s},wins:{foil:0,sabre:0},losses:{foil:0,sabre:0},streak:{foil:0,sabre:0},lastDelta:{foil:0,sabre:0},eloHistory:{foil:[s],sabre:[s]},peakElo:{foil:s,sabre:s},achievements:[],coachNote:'',bounty:null,avatar:null});
+  saveData();
+  document.getElementById('new-name').value='';
+  renderSettings();
+  showToast('success',`✅ ${name} added!`);
+}
+
+function removeFencer(id){
+  if(!confirm('Remove this fencer? Their match history will remain.')) return;
+  state.fencers=state.fencers.filter(f=>f.id!==id);
+  saveData();
+  renderSettings();
+  showToast('success','Fencer removed');
+}
+
+function confirmReset(){
+  if(!confirm('Reset ALL data? This cannot be undone!')) return;
+  if(!confirm('Are you absolutely sure?')) return;
+  localStorage.removeItem(SK);
+  state=JSON.parse(JSON.stringify(DEF));
+  saveData();
+  renderLeaderboard();
+  showToast('success','Data reset to defaults');
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='fencinghub_export.json';a.click();
+  URL.revokeObjectURL(url);
+  showToast('success','Data exported!');
+}
+
+function importData(event){
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{state=JSON.parse(e.target.result);saveData();renderLeaderboard();renderSettings();showToast('success','Data imported!');}
+    catch{showToast('error','Invalid JSON file');}
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════════
+//  AVATAR
+// ══════════════════════════════════════════════
+function openAvatarModal(id){
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  document.getElementById('avatar-fencer-id').value=id;
+  const p=document.getElementById('avatar-preview');
+  p.innerHTML=f.avatar?`<img src="${f.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(getEmoji(f.name));
+  currentAvatarData=f.avatar||null;
+  document.getElementById('avatar-overlay').classList.add('open');
+}
+function previewAvatar(event){
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    currentAvatarData=e.target.result;
+    document.getElementById('avatar-preview').innerHTML=`<img src="${currentAvatarData}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  };
+  reader.readAsDataURL(file);
+}
+function saveAvatar(){
+  const id=document.getElementById('avatar-fencer-id').value;
+  const f=state.fencers.find(x=>x.id===id); if(!f) return;
+  f.avatar=currentAvatarData;
+  saveData();
+  closeModal('avatar-overlay');
+  renderLeaderboard();
+  showToast('success','Profile picture updated!');
+}
+
+// ══════════════════════════════════════════════
+//  POOL GENERATOR
+// ══════════════════════════════════════════════
+function generatePools(){
+  const disc=document.getElementById('pool-gen-discipline').value;
+  const size=parseInt(document.getElementById('pool-gen-size').value);
+  let fencers=state.fencers.filter(f=>f.discipline===disc||f.discipline==='both').sort((a,b)=>b.elo[disc]-a.elo[disc]);
+  if(fencers.length<2){showToast('error','Need at least 2 fencers');return;}
+  const numPools=Math.ceil(fencers.length/size);
+  const pools=Array.from({length:numPools},(_,i)=>({id:i+1,fencers:[]}));
+  fencers.forEach((f,i)=>{
+    const round=Math.floor(i/numPools),pos=i%numPools;
+    const idx=round%2===0?pos:numPools-1-pos;
+    pools[idx].fencers.push({...f,seed:i+1});
+  });
+  document.getElementById('pool-grid').innerHTML=pools.map(p=>`
+    <div class="micro-pool"><div class="micro-pool-title">Pool ${p.id}</div>
+    ${p.fencers.map(f=>`<div class="micro-pool-fencer">
+      <span class="seed-num">${f.seed}</span>
+      <div class="lb-avatar" style="width:24px;height:24px;font-size:12px">${f.avatar?`<img src="${f.avatar}" style="width:100%;height:100%;object-fit:cover">`:getEmoji(f.name)}</div>
+      <span>${f.name}</span>
+      <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">${f.elo[disc]}</span>
+    </div>`).join('')}
+    </div>`).join('');
+  document.getElementById('de-bracket').innerHTML=`<div style="color:var(--text2);line-height:1.8;font-size:13px">
+    <strong style="color:var(--text)">DE Bracket Structure:</strong><br>
+    ${fencers.length} fencers → ${numPools} pool(s) of ~${size}<br>
+    After pools: rank by Indicator (touches scored − touches received)<br>
+    Top ${Math.pow(2,Math.ceil(Math.log2(fencers.length)))} → Direct Elimination tableau<br>
+    <div style="margin-top:8px;color:var(--text3)">Record pool bouts via "Enter Match" to auto-track scores.</div>
+  </div>`;
+  document.getElementById('pool-output').style.display='block';
+  state.generatedPools=pools;
+  saveData();
+  showToast('success',`🎯 Generated ${numPools} pool(s)`);
+}
+
+function exportPools(){
+  if(!state.generatedPools){showToast('error','Generate pools first');return;}
+  const text=state.generatedPools.map(p=>`Pool ${p.id}:\n${p.fencers.map((f,i)=>`  ${i+1}. ${f.name} (Seed ${f.seed})`).join('\n')}`).join('\n\n');
+  navigator.clipboard.writeText(text).then(()=>showToast('success','Copied to clipboard!'));
+}
+
+// ══════════════════════════════════════════════
+//  NEWS TICKER — expanded with 30+ items
+// ══════════════════════════════════════════════
+function updateNews(){
+  const items=[];
+  const pool=state.pool;
+
+  // Dynamic fencer-based news
+  state.fencers.forEach(f=>{
+    const disc=f.discipline==='sabre'?'sabre':'foil';
+    const streak=f.streak[disc]||0;
+    const wins=f.wins[disc]||0,losses=f.losses[disc]||0,total=wins+losses;
+    const pct=total>0?Math.round(wins/total*100):0;
+    if(streak>=10) items.push(`🔥🔥🔥 <strong>${f.name}</strong> is on a LEGENDARY ${streak}-match win streak! Someone stop them!`);
+    else if(streak>=7) items.push(`🔥🔥 <strong>${f.name}</strong> is UNSTOPPABLE — ${streak} wins in a row!`);
+    else if(streak>=5) items.push(`🔥 <strong>${f.name}</strong> is on fire with ${streak} straight wins!`);
+    else if(streak>=3) items.push(`⚡ <strong>${f.name}</strong> has won ${streak} in a row — heating up!`);
+    else if(streak<=-5) items.push(`📉 <strong>${f.name}</strong> is in freefall — ${Math.abs(streak)} losses straight. Someone send help.`);
+    else if(streak<=-3) items.push(`😬 <strong>${f.name}</strong> has lost ${Math.abs(streak)} in a row... tough times.`);
+    if(f.bounty) items.push(`🎯 BOUNTY ALERT: Beat <strong>${f.name}</strong> and earn ×${f.bounty.mult} ELO!${f.bounty.risk?' ⚡ Risk mode active!':''}`);
+    if(pct>=80&&total>=5) items.push(`👑 <strong>${f.name}</strong> has a monstrous ${pct}% win rate. Untouchable.`);
+    else if(pct>=70&&total>=5) items.push(`🏆 <strong>${f.name}</strong> dominates with a ${pct}% win rate!`);
+    if((f.achievements||[]).includes('giant_killer')) items.push(`🗡️ <strong>${f.name}</strong> has slain giants — Giant Killer achievement unlocked!`);
+    if((f.achievements||[]).includes('unbreakable')) items.push(`🛡️ <strong>${f.name}</strong> is UNBREAKABLE — 10 in a row!`);
+    if((f.achievements||[]).includes('upset_king')) items.push(`👑 <strong>${f.name}</strong> is the Upset King — they took down a top-3 fencer!`);
+  });
+
+  // Recent match news
+  if(state.matches.length>0){
+    const recent=[...state.matches].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+    recent.forEach(m=>{
+      const f1=state.fencers.find(x=>x.id===m.f1);
+      const f2=state.fencers.find(x=>x.id===m.f2);
+      const winner=state.fencers.find(x=>x.id===m.winner);
+      const loser=m.winner===m.f1?f2:f1;
+      if(!f1||!f2||!winner) return;
+      const gap=Math.abs(m.score1-m.score2);
+      if(gap<=2) items.push(`🤯 THRILLER: <strong>${f1.name}</strong> vs <strong>${f2.name}</strong> decided by just ${gap} touch${gap!==1?'es':''}!`);
+      if(m.bountyApplied) items.push(`💰 <strong>${winner.name}</strong> just claimed the bounty on <strong>${loser?.name||'?'}</strong>! Massive ELO swing!`);
+      if(m.score1===15&&m.score2===0||m.score1===0&&m.score2===15) items.push(`😤 PERFECT WIN: <strong>${winner.name}</strong> shut out ${loser?.name||'?'} with a flawless ${Math.max(m.score1,m.score2)}–0!`);
+    });
+  }
+
+  // Rivalry news
+  const rivalPairs={};
+  state.matches.forEach(m=>{const k=[m.f1,m.f2].sort().join('|');rivalPairs[k]=(rivalPairs[k]||0)+1;});
+  Object.entries(rivalPairs).filter(([,n])=>n>=5).forEach(([k,n])=>{
+    const [id1,id2]=k.split('|');
+    const fa=state.fencers.find(x=>x.id===id1),fb=state.fencers.find(x=>x.id===id2);
+    if(fa&&fb) items.push(`⚔️ Legendary rivalry: <strong>${fa.name}</strong> vs <strong>${fb.name}</strong> — ${n} clashes and counting!`);
+  });
+
+  // Season news
+  if(state.seasons.length>0){
+    const last=state.seasons[state.seasons.length-1];
+    const champ=state.fencers.find(x=>x.id===last.champion);
+    if(champ) items.push(`🏁 ${last.name} archived! Champion: <strong>${champ.name}</strong> 👑`);
+  }
+
+  // Static fun filler items
+  const fillers=[
+    '⚔️ Remember: the point goes to whoever lands it. Philosophy later.',
+    '🤺 Footwork is free ELO. Just saying.',
+    '📏 Is your guard position giving you nightmares? Same.',
+    '🎯 A bounty is just an invitation to embarrass someone. Take it.',
+    '💡 Pro tip: parrying is allowed. Use it.',
+    '😤 Nobody\'s unbeatable. Except maybe that one person. You know who.',
+    '📊 ELO doesn\'t lie. Your ego might, but ELO doesn\'t.',
+    '🔥 Winning streaks end. Just not today for some people.',
+    '🏅 The podium spots are earned, not assigned.',
+    '⚡ The strip is 14 meters long. There\'s no escape.',
+    '🧠 Chess players say the game is 90% mental. Fencers agree and also add in lunges.',
+    '🦅 Fast feet beat fast hands. Usually. Maybe.',
+    '🎪 New matches drop constantly. Check the leaderboard!',
+    '🤝 Shake hands after. Always. This is non-negotiable.',
+    '💬 Got something to say? Drop it on the Trash Talk board.',
+    '📈 Upset someone higher ranked and watch your ELO fly.',
+    '🔄 The Comeback Kid achievement won\'t earn itself.',
+    '🏆 Season champions get immortalised. Forever. No pressure.',
+    '👁️ The heatmap shows who\'s been avoiding who. Suspicious.',
+    '💥 A clean hit to the torso is worth exactly one point. Philosophy later.',
+  ];
+
+  const all=[...items,...fillers,...items]; // double for seamless loop
+  document.getElementById('news-track').innerHTML=all.map(t=>`<span class="news-item">${t} &nbsp;&nbsp;&nbsp; ✦ &nbsp;&nbsp;&nbsp; </span>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  TOASTS
+// ══════════════════════════════════════════════
+function showToast(type,msg){
+  const wrap=document.getElementById('toast-wrap');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<span>${type==='success'?'✅':'❌'}</span>${msg}`;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3500);
+}
+
+// ══════════════════════════════════════════════
+//  PARTICLE FLAME ENGINE (name text flames)
+// ══════════════════════════════════════════════
+const flameAnimations = new Map();
+
+function stopAllFlames(){
+  flameAnimations.forEach(id=>cancelAnimationFrame(id));
+  flameAnimations.clear();
+}
+
+class FlameParticle{
+  constructor(w,h,intensity){ this.w=w;this.h=h;this.intensity=intensity;this.reset(); }
+  reset(){
+    this.x=Math.random()*this.w;
+    this.y=this.h;
+    this.vx=(Math.random()-0.5)*1.4*this.intensity;
+    this.vy=-(1.2+Math.random()*2.2)*this.intensity;
+    this.life=0.7+Math.random()*0.3;
+    this.decay=0.02+Math.random()*0.025;
+    this.size=1.5+Math.random()*3*this.intensity;
+  }
+  update(){ this.x+=this.vx+(Math.random()-0.5)*0.5; this.y+=this.vy; this.vy*=0.98; this.life-=this.decay; this.size*=0.975; if(this.life<=0) this.reset(); }
+  draw(ctx){
+    const a=Math.max(0,this.life);
+    let r,g,b;
+    if(a>0.6){r=255;g=Math.round(180+75*((a-0.6)/0.4));b=Math.round(40*((a-0.6)/0.4));}
+    else if(a>0.3){const t=(a-0.3)/0.3;r=255;g=Math.round(60+120*t);b=0;}
+    else{r=Math.round(255*a/0.3);g=0;b=0;}
+    ctx.save();
+    ctx.globalAlpha=a*0.8;
+    const grad=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.size*1.5);
+    grad.addColorStop(0,`rgba(${r},${g},${b},1)`);
+    grad.addColorStop(0.6,`rgba(${r},${Math.round(g*0.5)},0,0.5)`);
+    grad.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.arc(this.x,this.y,this.size*1.5,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+}
+
+function startNameFlame(canvas, intensity){
+  if(flameAnimations.has(canvas)){cancelAnimationFrame(flameAnimations.get(canvas));flameAnimations.delete(canvas);}
+  const w=canvas.offsetWidth||canvas.width;
+  const h=canvas.offsetHeight||canvas.height;
+  canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  const count=Math.max(8,Math.round(w/8));
+  const particles=Array.from({length:count},()=>{
+    const p=new FlameParticle(w,h,intensity);
+    p.life=Math.random()*0.7;
+    return p;
+  });
+  function loop(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{p.update();p.draw(ctx);});
+    flameAnimations.set(canvas,requestAnimationFrame(loop));
+  }
+  loop();
+}
+
+function initNameFlames(selector, canvasHeight, intensity){
+  document.querySelectorAll(selector).forEach(canvas=>{
+    // Size canvas to match the text element width
+    const wrap=canvas.closest('.name-flame-wrap');
+    if(wrap){
+      const tw=wrap.offsetWidth||80;
+      canvas.style.width=tw+'px';
+      canvas.style.height=canvasHeight+'px';
+      canvas.width=tw;
+      canvas.height=canvasHeight;
+    }
+    startNameFlame(canvas, intensity);
+  });
+}
+
+// ══════════════════════════════════════════════
+//  THEME TOGGLE
+// ══════════════════════════════════════════════
+function toggleTheme(){
+  const isLight=document.documentElement.classList.toggle('light');
+  state.settings.theme=isLight?'light':'dark';
+  saveData();
+  document.getElementById('theme-btn').textContent=isLight?'🌙':'☀️';
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+// Apply saved theme
+if(state.settings?.theme==='light'){
+  document.documentElement.classList.add('light');
+  document.getElementById('theme-btn').textContent='🌙';
+}
+switchPool(state.pool||'foil');
+updateNews();
+setupTauntAC();
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));});
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+</script>
+</body>
+</html>
